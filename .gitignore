@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment: only the example is committed
+.env*
+!.env.example
+
+# Before launch: tarballs made by scripts/use-local-packages.sh
+.local-packages/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Logs
+npm-debug.log*

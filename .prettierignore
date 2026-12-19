@@ -1,0 +1,4 @@
+.next/
+node_modules/
+.local-packages/
+next-env.d.ts
