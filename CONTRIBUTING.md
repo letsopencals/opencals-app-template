@@ -49,5 +49,5 @@ The script builds each package, packs it with `npm pack` into `.local-packages/`
 
 Until launch:
 
-- There is no `package-lock.json`: a lockfile can't resolve packages that aren't published. CI's `npm ci` fails at install for the same reason.
+- There is no `package-lock.json`: a lockfile can't resolve packages that aren't published. CI fails until launch: `setup-node` finds no lockfile to cache, and `npm ci` needs one.
 - At launch: publish the packages at the versions `package.json` names, delete `scripts/use-local-packages.sh` and `scripts/pin-local-versions.mjs` and this section, run `npm install`, and commit `package-lock.json`.

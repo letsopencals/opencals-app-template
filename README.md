@@ -37,7 +37,7 @@ You need:
 - **Node.js 22.12 or later**
 - **An Opencals organization with a store** to install the app on
 - **An app in your organization**: in the dashboard, open your organization’s **Apps** page and create one. Turn on **Embedded in the dashboard**, and copy its client id and client secret.
-- **An https URL for your local server**: the hosted dashboard is served over https and can’t show `http://localhost` in a frame. Run a tunnel (Cloudflare Tunnel or ngrok, for example) or serve the dev server over local https, and set the app’s **App URL** to that address. The Opencals CLI will set this up for you in a later release.
+- **An https URL for your local server**: a tunnel or local https is needed for the hosted dashboard to frame your local app. Run a tunnel (Cloudflare Tunnel or ngrok, for example) or serve the dev server over local https, and set the app’s **App URL** to that address. The Opencals CLI will set this up for you in a later release.
 
 ## Run it locally
 
@@ -101,7 +101,7 @@ The hooks in `@opencals/app-bridge/react` talk to the dashboard: `useTitleBar`, 
 
 ## Storage in production
 
-`memoryStorage()` keeps Admin API tokens and handled webhook deliveries in the server’s memory. It loses them on every restart and doesn’t share them between server instances, so use it for development only. In production, implement `AppStorage` over your own database and pass it in `opencals.server.ts`:
+`memoryStorage()` keeps Admin API tokens and handled webhook deliveries in the server’s memory. It loses them on every restart and doesn’t share them between server instances, so use it for development only. In production, implement `AppStorage` over your own database and pass it in `opencals.server.ts`. `storage` also takes a function that returns it, called at first use, for storage whose settings exist only at run time:
 
 ```ts
 import type { AppStorage } from '@opencals/app-bridge-next';
