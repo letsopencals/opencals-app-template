@@ -1,0 +1,53 @@
+# Contributing
+
+Thanks for improving the Opencals app template. Every app built on Opencals starts from this repo, so a change here should keep it small, readable and copyable.
+
+## What belongs here
+
+- **Yes**: fixes, clearer code or docs, and examples every app needs
+- **No**: features only some apps need, extra dependencies, or infrastructure. Those belong in your own app.
+
+The platform wiring files (they start with `// Opencals platform wiring: configure, don't edit.`) are thin calls into `@opencals/app-bridge-next`. Fix behaviour in that package rather than here.
+
+## Making a change
+
+1. Fork the repo and create a branch.
+2. Install and run the app as the README describes.
+3. Make the change, with a test beside any parser or webhook handler you touch.
+4. Run the checks CI runs:
+
+   ```bash
+   npm run typecheck
+   npm run lint
+   npm run format:check
+   npm test
+   npm run build
+   ```
+
+5. Open a pull request that says what changes for someone starting an app, and why.
+
+Keep code comments about what the code does now or why a constraint exists. Leave history (issues, plans, reviews) to the pull request.
+
+## Before launch
+
+The `@opencals` packages aren't published to npm yet, so `npm install` can't find them. Until they are, install them from local checkouts with the pre-launch script:
+
+```bash
+scripts/use-local-packages.sh
+```
+
+It expects these checkouts next to this repo, or in the folder named by `OPENCALS_PACKAGES_DIR`:
+
+| Folder                            | Package                     |
+| --------------------------------- | --------------------------- |
+| `apps-r/packages/app-bridge-next` | `@opencals/app-bridge-next` |
+| `frontend/packages/app-bridge`    | `@opencals/app-bridge`      |
+| `frontend/packages/ui`            | `@opencals/ui`              |
+| `admin-sdk`                       | `@opencals/admin-sdk`       |
+
+The script builds each package, packs it with `npm pack` into `.local-packages/` (ignored by git), and installs the tarballs with every other dependency. It doesn't change `package.json` or write a lockfile. Pass `--skip-build` to pack the packages' existing builds. Run it again after a package changes.
+
+Until launch:
+
+- There is no `package-lock.json`: a lockfile can't resolve packages that aren't published. CI's `npm ci` fails at install for the same reason.
+- At launch: publish the packages at the versions `package.json` names, delete `scripts/use-local-packages.sh` and `scripts/pin-local-versions.mjs` and this section, run `npm install`, and commit `package-lock.json`.

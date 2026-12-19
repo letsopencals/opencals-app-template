@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in the template doesn't work as the README says.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Starting from a fresh copy of the template.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Node.js, and the @opencals packages from package.json.
+  - type: markdown
+    attributes:
+      value: Please leave out client secrets, tokens and webhook secrets. Report security issues as SECURITY.md describes, not here.
