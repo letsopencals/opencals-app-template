@@ -1,0 +1,37 @@
+'use client';
+
+import { useHostContext } from '@opencals/app-bridge/react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton } from '@opencals/ui';
+
+/**
+ * What the dashboard says about where the app is open. Its theme needs no code: the provider in the root layout
+ * writes the dashboard's colours onto this page, so the cards follow it into dark mode.
+ */
+export function HostContextCard() {
+	const host = useHostContext();
+
+	return (
+		<Card>
+			<CardHeader>
+				<CardTitle>Dashboard</CardTitle>
+				<CardDescription>Sent by the dashboard around the app, with its theme.</CardDescription>
+			</CardHeader>
+			<CardContent>
+				{host ? (
+					<dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+						<dt className="text-muted-foreground">Language</dt>
+						<dd>{host.locale}</dd>
+						<dt className="text-muted-foreground">Time zone</dt>
+						<dd>{host.timezone}</dd>
+						<dt className="text-muted-foreground">Currency</dt>
+						<dd>{host.currency}</dd>
+						<dt className="text-muted-foreground">Colour scheme</dt>
+						<dd>{host.colorScheme ?? 'Not sent'}</dd>
+					</dl>
+				) : (
+					<Skeleton className="h-20 w-full" aria-label="Waiting for the dashboard" />
+				)}
+			</CardContent>
+		</Card>
+	);
+}
