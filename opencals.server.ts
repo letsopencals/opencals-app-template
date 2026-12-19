@@ -1,0 +1,18 @@
+// Opencals platform wiring: configure, don't edit.
+import 'server-only';
+import { createOpencalsApp } from '@opencals/app-bridge-next';
+import { memoryStorage } from '@opencals/app-bridge-next/storage/memory';
+
+/**
+ * The app's one configuration. URLs and credentials come from the environment (see `.env.example`); a missing one
+ * fails at its first use with an error that names the variable.
+ */
+export const opencals = createOpencalsApp({
+	// Your app's handle in Opencals: lower-case letters, digits and hyphens.
+	appHandle: 'my-app',
+	// `personal`: the member's own Admin API token. Add `store: true` if the app acts for the whole store.
+	access: { personal: true },
+	// Memory is for development: it forgets tokens on restart and isn't shared between servers. In production pass
+	// your own `AppStorage` (README, "Storage in production").
+	storage: memoryStorage(),
+});

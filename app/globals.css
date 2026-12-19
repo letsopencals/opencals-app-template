@@ -1,0 +1,8 @@
+/* The dashboard's look: Tailwind 4 with the Opencals UI theme. Add your own styles below. */
+@import 'tailwindcss';
+@import '@opencals/ui/theme.css';
+
+/* No background: the app sits on the dashboard's canvas. */
+body {
+	@apply text-foreground antialiased;
+}
