@@ -63,9 +63,7 @@ node "$root/scripts/pin-local-versions.mjs" "$out/staging"
 
 tarballs=()
 for staged in "$out"/staging/*/package; do
-	name="$(basename "$(dirname "$staged")")"
-	tar -czf "$out/$name.tgz" -C "$(dirname "$staged")" package
-	tarballs+=("$out/$name.tgz")
+	tarballs+=("$out/$(cd "$staged" && npm pack --silent --ignore-scripts --pack-destination "$out")")
 done
 
 rm -rf "$out/staging"
