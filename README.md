@@ -1,0 +1,157 @@
+# Opencals app template
+
+Start an app that runs inside the Opencals dashboard. This is a Next.js 16 app with the Opencals platform wiring already in place: the session, Admin API access, server actions, webhooks and the dashboard’s look. You write pages, actions and components; the few platform files you configure once and then leave alone.
+
+## What an Opencals embedded app is
+
+An embedded app is your own web app that the Opencals dashboard shows in a frame, under **Apps** in its sidebar. When a store member opens it, the dashboard loads your app URL with a short-lived session token. Your server verifies that token, so every page and action knows which store and which member it serves. With the token, your app can call the Opencals Admin API as that member.
+
+Inside the frame, your app talks to the dashboard around it: it sets the title bar, adds links to the sidebar, shows toasts and asks for confirmation in the dashboard’s own dialogs. It also takes the dashboard’s theme, so it looks like part of Opencals in light and dark mode.
+
+This template shows each of those pieces once:
+
+- **The session**: the overview page shows the store, the member and their access level
+- **The Admin API**: the overview page reads the store with `admin.member()`
+- **A server action**: the notes page saves a note through an action that checks the session and validates its input
+- **The dashboard**: a title bar with a button, sidebar links, toasts, a confirm dialog and the dashboard’s theme
+- **Webhooks**: `/api/webhooks` logs each `appointments/created` delivery
+
+## Set up once, then build your app
+
+Two kinds of files live in this repo. The platform files start with `// Opencals platform wiring: configure, don't edit.` You set their configuration once; everything else is yours.
+
+| Set up once (configure, don’t edit)                                   | Your app (edit freely)                                  |
+| --------------------------------------------------------------------- | ------------------------------------------------------- |
+| `opencals.server.ts`: the app’s one config (handle, access, storage)  | `app/**/page.tsx`: your pages                           |
+| `proxy.ts`: the frame headers and the first page load’s session token | `app/loading.tsx`, `app/error.tsx`, `app/not-found.tsx` |
+| `next.config.ts`: the Next config, wrapped with `withOpencals`        | `actions/`: server actions, one file per feature        |
+| `app/layout.tsx`: the head script and the dashboard provider          | `components/`: one component per file                   |
+| `app/api/webhooks/route.ts`: one line per webhook topic you handle    | `lib/`: your logic, data access and webhook handlers    |
+
+`app/globals.css` sits in between: keep its two imports and add your own styles below them.
+
+## Before you start
+
+You need:
+
+- **Node.js 22.12 or later**
+- **An Opencals organization with a store** to install the app on
+- **An app in your organization**: in the dashboard, open your organization’s **Apps** page and create one. Turn on **Embedded in the dashboard**, and copy its client id and client secret.
+- **An https URL for your local server**: the hosted dashboard is served over https and can’t show `http://localhost` in a frame. Run a tunnel (Cloudflare Tunnel or ngrok, for example) or serve the dev server over local https, and set the app’s **App URL** to that address. The Opencals CLI will set this up for you in a later release.
+
+## Run it locally
+
+1. Copy the environment file and fill it in. `.env.example` describes each variable.
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+2. Install and start the dev server:
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+3. Start your tunnel to `http://localhost:3000`, and make sure the app’s **App URL** points at it.
+4. Install the app on your store, then open it from **Apps** in the dashboard sidebar.
+
+Opened outside the dashboard, the app shows “Open this app from your Opencals dashboard.” That’s expected: only the dashboard sends a session token.
+
+To receive webhooks locally, subscribe the app to `appointments/created` with the address `https://your_tunnel_host/api/webhooks`, and set `OPENCALS_WEBHOOK_SECRET` to the app’s webhook signing secret.
+
+## How the pieces fit
+
+### Pages read the session
+
+A page asks for the session with `opencals.authenticate.optional()`. Without one, it renders `<OpencalsSessionRefresh />`, which fetches the page again with a fresh token from the dashboard. A reload needs this, because the token is removed from the address bar on the first load.
+
+```tsx
+const auth = await opencals.authenticate.optional();
+
+if (!auth) {
+	return <OpencalsSessionRefresh />;
+}
+
+const member = await auth.admin.member();
+```
+
+### The Admin API
+
+`auth.admin.member()` answers `{ ok: true, client }`, where `client` is an [`@opencals/admin-sdk`](https://github.com/letsopencals/admin-sdk) client acting as the member. It answers a `NoAccess` result when the member can’t use the API, which `components/no-access-alert.tsx` explains. The package exchanges the session token for an Admin API token on first use and keeps it in storage until it expires. Use `admin.store()` and set `access: { store: true }` when the app acts for the whole store.
+
+```ts
+const { data: store } = await member.client.store.get();
+```
+
+### Server actions
+
+Wrap every action in `opencals.action(parse, fn)`. It verifies the session from the request, then runs `parse` on the input. A refused session answers `{ ok: false, error: 'unauthorized' }` and input that `parse` throws on answers `{ ok: false, error: 'invalid_input' }`, so `fn` only ever runs with a member and checked input. See `actions/notes.ts` and its parser, `lib/notes/note-input.ts`.
+
+On the client, call actions through `useOpencalsAction(action)`. When a session token expires in flight, it gets a new one from the dashboard and calls the action once more.
+
+### The dashboard around the app
+
+The hooks in `@opencals/app-bridge/react` talk to the dashboard: `useTitleBar`, `useNavMenu`, `useToast`, `useConfirm`, `useNavigate` and `useHostContext`. The components in `components/` use each of them. The dashboard’s theme reaches the page as CSS variables, so the [`@opencals/ui`](https://github.com/letsopencals/frontend/tree/main/packages/ui) components follow it into dark mode. The page paints no background of its own and shows the dashboard’s canvas.
+
+### Webhooks
+
+`app/api/webhooks/route.ts` maps each topic to a handler in `lib/webhooks/`. The package checks the signature before your handler runs and skips deliveries it already handled. Delivery is at least once, so make each handler safe to run twice.
+
+## Storage in production
+
+`memoryStorage()` keeps Admin API tokens and handled webhook deliveries in the server’s memory. It loses them on every restart and doesn’t share them between server instances, so use it for development only. In production, implement `AppStorage` over your own database and pass it in `opencals.server.ts`:
+
+```ts
+import type { AppStorage } from '@opencals/app-bridge-next';
+
+export function databaseStorage(): AppStorage {
+	return {
+		tokens: {
+			get: (key) => db.tokens.find(key),
+			put: (key, record) => db.tokens.putIfNewer(key, record),
+			delete: (key, tokenEnc) => db.tokens.delete(key, tokenEnc),
+			deleteByPrefix: (prefix) => db.tokens.deleteByPrefix(prefix),
+		},
+		nonces: {
+			claim: (key, ttlSeconds) => db.nonces.insertIfAbsent(key, ttlSeconds),
+			has: (key) => db.nonces.exists(key),
+			release: (key) => db.nonces.delete(key),
+		},
+	};
+}
+```
+
+Each method’s contract is in the [`@opencals/app-bridge-next` README](https://github.com/letsopencals/apps/tree/main/packages/app-bridge-next#storage): `put` stores a record only when it’s newer than the stored one, and `claim` must be atomic. Token records hold only ciphertext, encrypted with `OPENCALS_TOKEN_KEY`. The notes in `lib/notes/note-store.ts` are in memory too: move them to the same database.
+
+## Deploy
+
+The app runs on any host that runs Next.js: Vercel, or any Node.js server with `npm run build` and `npm start`.
+
+1. Set every variable from `.env.example` in the host’s settings. In production, `OPENCALS_DASHBOARD_URL` and `OPENCALS_TOKEN_KEY` are required.
+2. Pass your own `AppStorage` in `opencals.server.ts` (see [Storage in production](#storage-in-production)).
+3. Set the app’s **App URL** in Opencals to the deployed address, and its webhook addresses to `https://your_app_host/api/webhooks`.
+
+## Troubleshooting
+
+- **The frame is blank**: the dashboard’s origin doesn’t match `OPENCALS_DASHBOARD_URL`, so the browser refuses to frame the app. Check the variable and restart the server.
+- **“Open this app from your Opencals dashboard.” inside the dashboard**: the session token was refused. Check that `OPENCALS_CLIENT_ID` is this app’s client id and `OPENCALS_API_URL` is the API the dashboard uses.
+- **An error names a missing variable**: the package reads each setting at its first use and names the one it couldn’t read. Set it and try again.
+- **A staging site behind HTTP Basic auth fails**: the app sends its session token in the `Authorization` header, which replaces Basic credentials. Protect staging another way, such as an IP allowlist.
+- **A route answers 401**: answer 401 only when the session itself is refused. The head script retries a 401 with a fresh token, so use 403 or another status for anything else.
+
+## Using AI coding agents
+
+`AGENTS.md` tells coding agents (Claude Code, Codex, Cursor and others) how this repo is laid out, which files they may change and what to check before they finish. `CLAUDE.md` points Claude Code at it.
+
+## Docs
+
+- [`@opencals/app-bridge-next`](https://github.com/letsopencals/apps/tree/main/packages/app-bridge-next): the Next.js layer: config, sessions, Admin API access, actions, webhooks
+- [`@opencals/app-bridge`](https://github.com/letsopencals/frontend/tree/main/packages/app-bridge): the dashboard hooks and how a request is authenticated
+- [`@opencals/ui`](https://github.com/letsopencals/frontend/tree/main/packages/ui): the dashboard’s components and theme
+- [`@opencals/admin-sdk`](https://github.com/letsopencals/admin-sdk): the Admin API client, its errors and webhook topics
+
+## Contributing, security and license
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to propose a change and [SECURITY.md](SECURITY.md) to report a vulnerability. MIT licensed; see [LICENSE](LICENSE).
