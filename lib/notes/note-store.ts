@@ -3,8 +3,13 @@ import type { AppSession } from '@opencals/app-bridge-next';
 
 /**
  * Each member's note, per store. Kept in memory, so notes are lost on restart: replace this file with your database.
+ *
+ * The map lives on `globalThis`, not in this module. Next bundles server code more than once (pages, server actions
+ * and route handlers can each load their own copy of this module), and a map per copy would let an action save a
+ * note that the page never reads.
  */
-const notes = new Map<string, string>();
+const NOTES = Symbol.for('opencals-app-template/notes');
+const notes = ((globalThis as { [NOTES]?: Map<string, string> })[NOTES] ??= new Map<string, string>());
 
 function keyOf(session: AppSession): string {
 	return `${session.storeId}:${session.userId}`;
