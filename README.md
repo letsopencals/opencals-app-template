@@ -151,6 +151,7 @@ The app runs on any host that runs Next.js: Vercel, or any Node.js server with `
 
 - **The frame is blank**: the dashboard’s origin doesn’t match `OPENCALS_DASHBOARD_URL`, so the browser refuses to frame the app. Check the variable and restart the server.
 - **“Open this app from your Opencals dashboard.” inside the dashboard**: the session token was refused. Check that `OPENCALS_CLIENT_ID` is this app’s client id and `OPENCALS_API_URL` is the API the dashboard uses.
+- **Every page answers “Internal Server Error”**: a setting the frame headers need is missing or invalid, most often `OPENCALS_DASHBOARD_URL`. The server log names the variable. Set it and restart the server.
 - **An error names a missing variable**: the package reads each setting at its first use and names the one it couldn’t read. Set it and try again.
 - **A staging site behind HTTP Basic auth fails**: the app sends its session token in the `Authorization` header, which replaces Basic credentials. Protect staging another way, such as an IP allowlist.
 - **A route answers 401**: answer 401 only when the session itself is refused. The head script retries a 401 with a fresh token, so use 403 or another status for anything else.
