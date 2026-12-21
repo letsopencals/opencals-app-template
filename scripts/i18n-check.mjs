@@ -2,11 +2,13 @@
 // - a key English has that a language is missing, or one a language has that English doesn't;
 // - an empty value (what `npm run i18n:sync` writes for a new key until it is translated);
 // - an ICU argument (`{count}`) or rich-text tag (`<code>`) that doesn't match English's, or unbalanced braces;
+// - a message that doesn't format in its language (a plural without `other`, a stray quote);
 // - a namespace file that `i18n/namespaces.ts` doesn't load, or one it loads that doesn't exist.
 //
 // Usage: npm run i18n:check
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { IntlMessageFormat } from 'intl-messageformat';
 
 const MESSAGES = 'messages';
 const BASE = 'en';
@@ -59,6 +61,21 @@ function braceProblem(text) {
 	return depth ? 'a "{" is never closed' : null;
 }
 
+/** Null when the message formats in its language with stand-in values (each count at 1, 2, 5 and 21), else why not. */
+function formatProblem(text, locale, english) {
+	const tags = Object.fromEntries(tagsOf(english).map((tag) => [tag, (chunks) => chunks.join('')]));
+
+	try {
+		for (const count of [1, 2, 5, 21]) {
+			const values = Object.fromEntries(argumentsOf(english).map((name) => [name, count]));
+			new IntlMessageFormat(text, locale).format({ ...values, ...tags });
+		}
+		return null;
+	} catch (error) {
+		return `doesn't format: ${String(error.message).split('\n')[0]}`;
+	}
+}
+
 const problems = [];
 const english = load(BASE);
 const listFile = join('i18n', 'namespaces.ts');
@@ -84,7 +101,7 @@ for (const locale of readdirSync(MESSAGES).sort()) {
 		} else if (translated.trim() === '') {
 			problems.push(`${where}: empty`);
 		} else {
-			const braces = braceProblem(translated);
+			const braces = braceProblem(translated) ?? formatProblem(translated, locale, text);
 			if (braces) problems.push(`${where}: ${braces}`);
 			if (argumentsOf(translated).join() !== argumentsOf(text).join()) {
 				problems.push(`${where}: arguments ${argumentsOf(translated)} differ from English's ${argumentsOf(text)}`);
