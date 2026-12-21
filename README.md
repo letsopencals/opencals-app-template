@@ -15,6 +15,7 @@ This template shows each of those pieces once:
 - **A server action**: the notes page saves a note through an action that checks the session and validates its input
 - **The dashboard**: a title bar with a button, sidebar links, toasts, a confirm dialog and the dashboard’s theme
 - **Webhooks**: `/api/webhooks` logs each `appointments/created` delivery
+- **Compliance**: `/api/compliance` erases the store’s notes and Admin API tokens when Opencals sends `shop/redact`
 
 ## Set up once, then build your app
 
@@ -26,7 +27,8 @@ Two kinds of files live in this repo. The platform files start with `// Opencals
 | `proxy.ts`: the frame headers and the first page load’s session token           | `app/loading.tsx`, `app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx` |
 | `next.config.ts`: the Next config, wrapped with `withOpencals`                  | `actions/`: server actions, one file per feature                                |
 | `app/layout.tsx`: the head script, the dashboard provider and its sidebar links | `components/`: one component per file                                           |
-| `app/api/webhooks/route.ts`: one line per webhook topic you handle              | `lib/`: your logic, data access and webhook handlers                            |
+| `app/api/webhooks/route.ts`: one line per webhook topic you handle              |
+| `app/api/compliance/route.ts`: the compliance URL, with its erase handler       | `lib/`: your logic, data access and webhook handlers                            |
 
 `app/globals.css` sits in between: keep its two imports and add your own styles below them.
 
@@ -53,6 +55,8 @@ You need:
    npm install
    npm run dev
    ```
+
+   Until the `@opencals` packages are published to npm, `npm install` can’t find them. Install them from local checkouts as [Before launch in CONTRIBUTING.md](CONTRIBUTING.md#before-launch) describes, then run `npm run dev`.
 
 3. Start your tunnel to `http://localhost:3000`, and make sure the app’s **App URL** points at it.
 4. Install the app on your store, then open it from **Apps** in the dashboard sidebar.
@@ -101,6 +105,8 @@ The hooks in `@opencals/app-bridge/react` do the rest: `useTitleBar`, `useToast`
 
 `app/api/webhooks/route.ts` maps each topic to a handler in `lib/webhooks/`. The package checks the signature before your handler runs and skips deliveries it already handled. Delivery is at least once, so make each handler safe to run twice.
 
+`app/api/compliance/route.ts` is the app’s compliance URL. Opencals sends it `shop/redact` 48 hours after a store uninstalls the app, and `customers/redact` when a customer’s personal data is erased. Its handler, `lib/webhooks/erase-store-data.ts`, deletes the store’s notes and calls `opencals.tokens.forgetStore` for `shop/redact`. The app keeps no customer data, so `customers/redact` erases nothing. When your app stores more, erase it there too.
+
 ## Storage in production
 
 `memoryStorage()` keeps Admin API tokens and handled webhook deliveries in the server’s memory. It loses them on every restart and doesn’t share them between server instances, so use it for development only. In production, implement `AppStorage` over your own database and pass it in `opencals.server.ts`. `storage` also takes a function that returns it, called at first use, for storage whose settings exist only at run time:
@@ -133,7 +139,7 @@ The app runs on any host that runs Next.js: Vercel, or any Node.js server with `
 
 1. Set every variable from `.env.example` in the host’s settings. `OPENCALS_DASHBOARD_URL` is required in every environment, and `OPENCALS_TOKEN_KEY` in production.
 2. Pass your own `AppStorage` in `opencals.server.ts` (see [Storage in production](#storage-in-production)).
-3. Set the app’s **App URL** in Opencals to the deployed address, and its webhook addresses to `https://your_app_host/api/webhooks`.
+3. Set the app’s **App URL** in Opencals to the deployed address, its webhook addresses to `https://your_app_host/api/webhooks`, and its compliance URL to `https://your_app_host/api/compliance`.
 
 ## Troubleshooting
 

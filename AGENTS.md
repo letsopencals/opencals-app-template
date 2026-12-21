@@ -11,6 +11,7 @@ Platform wiring files start with `// Opencals platform wiring: configure, don't 
 - `next.config.ts`: Next options inside `withOpencals({ ... })`
 - `app/layout.tsx`: `metadata` and the provider's `navMenu` only
 - `app/api/webhooks/route.ts`: the topic-to-handler map only
+- `app/api/compliance/route.ts`: nothing; change what it erases in `lib/webhooks/erase-store-data.ts`
 
 Everything else is the app’s own code. Put it where its role says:
 
@@ -63,6 +64,8 @@ Imports go one way: `app/` imports `actions/`, `components/` and `lib/`; `compon
 ## Webhooks
 
 Add a handler in `lib/webhooks/<name>.ts` typed `TopicHandler<'<topic>'>`, and map the topic to it in `app/api/webhooks/route.ts`. Handlers must be idempotent: delivery is at least once. Throw to make Opencals retry.
+
+When the app starts keeping data of its own (in a database, per store or per customer), erase it in `lib/webhooks/erase-store-data.ts` too: `shop/redact` for a store's data, `customers/redact` for a customer's.
 
 ## Before you finish
 

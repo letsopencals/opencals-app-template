@@ -4,7 +4,7 @@ import { createOpencalsApp } from '@opencals/app-bridge-next';
 import { memoryStorage } from '@opencals/app-bridge-next/storage/memory';
 
 // Your app's handle in Opencals: lower-case letters, digits and hyphens.
-const APP_HANDLE = 'my-app';
+export const APP_HANDLE = 'my-app';
 
 /**
  * The app's one configuration. URLs and credentials come from the environment (see `.env.example`); a missing one

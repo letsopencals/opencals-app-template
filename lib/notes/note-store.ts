@@ -22,3 +22,12 @@ export async function writeNote(session: AppSession, text: string): Promise<void
 export async function deleteNote(session: AppSession): Promise<void> {
 	notes.delete(keyOf(session));
 }
+
+/** Deletes every member's note in the store. */
+export async function deleteStoreNotes(storeId: string): Promise<void> {
+	for (const key of notes.keys()) {
+		if (key.startsWith(`${storeId}:`)) {
+			notes.delete(key);
+		}
+	}
+}
