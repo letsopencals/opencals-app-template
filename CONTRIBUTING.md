@@ -45,9 +45,15 @@ It expects these checkouts next to this repo, or in the folder named by `OPENCAL
 | `frontend/packages/ui`            | `@opencals/ui`              |
 | `admin-sdk`                       | `@opencals/admin-sdk`       |
 
-The script builds each package, packs it with `npm pack` into `.local-packages/` (ignored by git), and installs the tarballs with every other dependency. It doesn't change `package.json` or write a lockfile. Pass `--skip-build` to pack the packages' existing builds. Run it again after a package changes.
+The script builds each package, packs it with `npm pack` into `.local-packages/` (ignored by git), and installs the tarballs with every other dependency, then checks that `@opencals/app-bridge` is installed once. It doesn't change `package.json` or write a lockfile. Pass `--skip-build` to pack the packages' existing builds. Run it again after a package changes.
 
 Until launch:
 
 - There is no `package-lock.json`: a lockfile can't resolve packages that aren't published. CI fails until launch: `setup-node` finds no lockfile to cache, and `npm ci` needs one.
-- At launch: publish the packages at the versions `package.json` names, delete `scripts/use-local-packages.sh` and `scripts/pin-local-versions.mjs` and this section, run `npm install`, and commit `package-lock.json`.
+
+At launch:
+
+1. Publish the packages. Bump the ranges between them together: the `@opencals/*` ranges in this `package.json` and the ones each package declares for the others (`@opencals/app-bridge-next` depends on `@opencals/app-bridge` and `@opencals/admin-sdk`). A `^0.0.1` range matches only `0.0.1`, so a package published at a new version with a stale range elsewhere installs twice.
+2. Delete `scripts/use-local-packages.sh`, `scripts/pin-local-versions.mjs` and this section.
+3. Run `npm install`, then `npm run check:app-bridge`: it fails when `@opencals/app-bridge` is installed more than once, which breaks every dashboard hook. CI runs it too.
+4. Commit `package-lock.json`.

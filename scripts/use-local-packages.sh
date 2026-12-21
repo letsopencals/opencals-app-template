@@ -3,6 +3,7 @@
 #
 # It builds each package in its sibling checkout, packs it with `npm pack` into .local-packages/ (gitignored), and
 # installs the tarballs together with every other dependency, without touching package.json or writing a lockfile.
+# Then it checks that @opencals/app-bridge is installed once (scripts/check-single-app-bridge.mjs).
 # Once the packages are published, delete this script and run `npm install`.
 #
 # Expected checkouts, next to this repo:
@@ -71,3 +72,4 @@ rm -rf "$out/staging"
 echo "Installing ${#tarballs[@]} local packages"
 cd "$root"
 npm install --no-save --no-package-lock --no-audit --no-fund "${tarballs[@]}"
+npm run --silent check:app-bridge
