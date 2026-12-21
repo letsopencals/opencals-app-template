@@ -30,7 +30,10 @@ export function HostContextCard() {
 						<dd>{host.colorScheme ?? 'Not sent'}</dd>
 					</dl>
 				) : (
-					<Skeleton className="h-20 w-full" aria-label="Waiting for the dashboard" />
+					<div role="status">
+						<span className="sr-only">Waiting for the dashboard…</span>
+						<Skeleton className="h-20 w-full" />
+					</div>
 				)}
 			</CardContent>
 		</Card>
