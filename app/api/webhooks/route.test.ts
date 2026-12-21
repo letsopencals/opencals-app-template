@@ -1,5 +1,6 @@
 import { createHmac, randomBytes } from 'node:crypto';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { POST } from './route';
 
 // Made per run, so no secret-shaped value is ever committed.
 const secret = randomBytes(32).toString('base64');
@@ -33,14 +34,12 @@ function appointmentCreated(id: string): string {
 }
 
 describe('POST /api/webhooks', () => {
-	let POST: (request: Request) => Promise<Response>;
-
-	beforeAll(async () => {
+	beforeEach(() => {
 		vi.stubEnv('OPENCALS_WEBHOOK_SECRET', secret);
-		({ POST } = await import('./route'));
 	});
 
 	afterEach(() => {
+		vi.unstubAllEnvs();
 		vi.restoreAllMocks();
 	});
 
@@ -67,5 +66,17 @@ describe('POST /api/webhooks', () => {
 
 		expect(response.status).toBe(401);
 		expect(log).not.toHaveBeenCalled();
+	});
+
+	it('answers 200 to a repeated delivery without running the handler again', async () => {
+		const log = vi.spyOn(console, 'info').mockImplementation(() => {});
+		const body = appointmentCreated('event-3');
+
+		const first = await POST(delivery(body, sign(body)));
+		const repeat = await POST(delivery(body, sign(body)));
+
+		expect(first.status).toBe(200);
+		expect(repeat.status).toBe(200);
+		expect(log).toHaveBeenCalledOnce();
 	});
 });
