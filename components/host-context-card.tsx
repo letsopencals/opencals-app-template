@@ -1,6 +1,7 @@
 'use client';
 
 import { useHostContext } from '@opencals/app-bridge/react';
+import { useTranslations } from '@opencals/next-intl/runtime';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton } from '@opencals/ui';
 
 /**
@@ -10,28 +11,31 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton } f
  */
 export function HostContextCard() {
 	const host = useHostContext();
+	const t = useTranslations('overview');
 
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>Dashboard</CardTitle>
-				<CardDescription>Sent by the dashboard around the app, with its theme.</CardDescription>
+				<CardTitle>{t('host.title', 'Dashboard')}</CardTitle>
+				<CardDescription>
+					{t('host.description', 'Sent by the dashboard around the app, with its theme.')}
+				</CardDescription>
 			</CardHeader>
 			<CardContent>
 				{host ? (
 					<dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-						<dt className="text-muted-foreground">Language</dt>
+						<dt className="text-muted-foreground">{t('host.language', 'Language')}</dt>
 						<dd>{host.locale}</dd>
-						<dt className="text-muted-foreground">Time zone</dt>
+						<dt className="text-muted-foreground">{t('host.timezone', 'Time zone')}</dt>
 						<dd>{host.timezone}</dd>
-						<dt className="text-muted-foreground">Currency</dt>
+						<dt className="text-muted-foreground">{t('host.currency', 'Currency')}</dt>
 						<dd>{host.currency}</dd>
-						<dt className="text-muted-foreground">Colour scheme</dt>
-						<dd>{host.colorScheme ?? 'Not sent'}</dd>
+						<dt className="text-muted-foreground">{t('host.colorScheme', 'Colour scheme')}</dt>
+						<dd>{host.colorScheme ?? t('host.notSent', 'Not sent')}</dd>
 					</dl>
 				) : (
 					<div role="status">
-						<span className="sr-only">Waiting for the dashboard…</span>
+						<span className="sr-only">{t('host.waiting', 'Waiting for the dashboard…')}</span>
 						<Skeleton className="h-20 w-full" />
 					</div>
 				)}

@@ -1,0 +1,36 @@
+{
+  "store": {
+    "unnamed": "Unnamed store",
+    "description": "From the Admin API, with the member’s token: <code>store.get()</code>.",
+    "domain": "Domain",
+    "noDomain": "None",
+    "timezone": "Time zone",
+    "currency": "Currency",
+    "noCurrency": "Not set"
+  },
+  "session": {
+    "title": "Session",
+    "description": "Who opened the app, verified on the server.",
+    "store": "Store",
+    "member": "Member",
+    "access": "Access"
+  },
+  "pageTitle": "Overview",
+  "writeNote": "Write a note",
+  "noAccess": {
+    "invalid_grant": "Your access to this app has ended. Open it again from the dashboard.",
+    "unauthorized_client": "This app is not set up for Admin API access yet.",
+    "level_too_low": "Your role in this store does not give you access to this part of the app.",
+    "title": "No Admin API access"
+  },
+  "host": {
+    "title": "Dashboard",
+    "description": "Sent by the dashboard around the app, with its theme.",
+    "language": "Language",
+    "timezone": "Time zone",
+    "currency": "Currency",
+    "colorScheme": "Colour scheme",
+    "notSent": "Not sent",
+    "waiting": "Waiting for the dashboard…"
+  }
+}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useTitleBar } from '@opencals/app-bridge/react';
+import { useTranslations } from '@opencals/next-intl/runtime';
 import { useRouter } from 'next/navigation';
 
 const NOTES_PATH = '/notes';
@@ -11,12 +12,16 @@ const NOTES_PATH = '/notes';
  */
 export function OverviewTitleBar() {
 	const router = useRouter();
+	const t = useTranslations('overview');
 
-	useTitleBar({ title: 'Overview', primaryAction: { id: 'write-note', label: 'Write a note' } }, (id) => {
-		if (id === 'write-note') {
-			router.push(NOTES_PATH);
-		}
-	});
+	useTitleBar(
+		{ title: t('pageTitle', 'Overview'), primaryAction: { id: 'write-note', label: t('writeNote', 'Write a note') } },
+		(id) => {
+			if (id === 'write-note') {
+				router.push(NOTES_PATH);
+			}
+		},
+	);
 
 	return null;
 }

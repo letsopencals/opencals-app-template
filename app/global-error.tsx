@@ -5,7 +5,8 @@ import './globals.css';
 
 /**
  * Shown when the root layout itself throws, which `app/error.tsx` can't catch. It replaces the layout, so it renders
- * its own document, without the dashboard provider or its theme. The error's message stays in the server logs.
+ * its own document, without the dashboard provider or its theme. The error's message stays in the server logs. It
+ * is in English: the layout that knows the member's language and loads the messages is what failed.
  */
 export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
 	return (

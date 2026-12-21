@@ -23,12 +23,13 @@ Two kinds of files live in this repo. The platform files start with `// Opencals
 
 | Set up once (configure, don’t edit)                                             | Your app (edit freely)                                                          |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `opencals.server.ts`: the app’s one config (handle, access, storage)            | `app/**/page.tsx`: your pages                                                   |
+| `opencals.server.ts`: the app’s one config (handle, access, storage, languages) | `app/**/page.tsx`: your pages                                                   |
 | `proxy.ts`: the frame headers and the first page load’s session token           | `app/loading.tsx`, `app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx` |
 | `next.config.ts`: the Next config, wrapped with `withOpencals`                  | `actions/`: server actions, one file per feature                                |
 | `app/layout.tsx`: the head script, the dashboard provider and its sidebar links | `components/`: one component per file                                           |
 | `app/api/webhooks/route.ts`: one line per webhook topic you handle              | `lib/`: your logic, data access and webhook handlers                            |
-| `app/api/compliance/route.ts`: the compliance URL, with its erase handler       |                                                                                 |
+| `app/api/compliance/route.ts`: the compliance URL, with its erase handler       | `messages/`: the app’s words, one folder per language                           |
+| `i18n/request.ts`: next-intl’s language and messages for each request           |                                                                                 |
 
 `app/globals.css` sits in between: keep its two imports and add your own styles below them.
 
@@ -97,9 +98,26 @@ On the client, call actions through `useOpencalsAction(action)`. When a session 
 
 ### The dashboard around the app
 
-`<OpencalsProvider>` in `app/layout.tsx` keeps the dashboard and the app in step. It puts `NAV_ITEMS` from `lib/navigation.ts` under the app in the dashboard sidebar, and it reports each of the app’s route changes to the dashboard’s address bar. Navigate with `<Link>` or `router.push` as in any Next.js app.
+`<OpencalsProvider>` in `app/layout.tsx` keeps the dashboard and the app in step. It puts the `navMenu` links under the app in the dashboard sidebar, and it reports each of the app’s route changes to the dashboard’s address bar. Navigate with `<Link>` or `router.push` as in any Next.js app.
 
 The hooks in `@opencals/app-bridge/react` do the rest: `useTitleBar`, `useToast`, `useConfirm` and `useHostContext`. The components in `components/` use each of them. The dashboard’s theme reaches the page as CSS variables, so the [`@opencals/ui`](https://github.com/letsopencals/frontend/tree/main/packages/ui) components follow it into dark mode. The provider also sets the `dark` class on `<html>` while the dashboard is dark, so Tailwind’s `dark:` utilities follow the dashboard, not the device’s setting. Pass `darkClass={false}` to the provider to turn that off. The page paints no background of its own and shows the dashboard’s canvas.
+
+### Languages
+
+The dashboard opens the app in the member’s language, one of the 17 it speaks, and reloads it when the member switches. The app is translated with [next-intl](https://next-intl.dev): `opencals.locale()` gives the member’s language in pages, server actions and route handlers, as one of the `locales` in `opencals.server.ts`, and English for any other; `i18n/request.ts` loads that language’s messages. The template ships English only (`locales: ['en']`).
+
+Every string the app shows is a `t('key', 'English')` call: `useTranslations('namespace')` from `@opencals/next-intl/runtime` in components (server or client), `await getTranslations('namespace')` from `@opencals/next-intl/server` in async pages and server code. The English stays beside the code; `npm run i18n:sync` writes it into `messages/en/<namespace>.json`. Format dates and times with next-intl’s formatter (`useFormatter`), naming the store’s time zone.
+
+To add a string, write the `t()` call and run `npm run i18n:sync`. A new namespace also goes in `i18n/namespaces.ts`.
+
+To add a language:
+
+1. Add it to `additionalLocales` in `next-intl-sync.config.ts` and to `locales` in `opencals.server.ts` (`DASHBOARD_LOCALES` from `@opencals/app-bridge-next` lists all of the dashboard’s).
+2. Run `npm run i18n:sync`: it writes `messages/<locale>/` with every key empty.
+3. Translate every value. Keep each `{argument}` and `<tag>` as it is in English, and write a count’s plural forms as the language needs them (`{count, plural, one {# note} few {# notes} other {# notes}}`).
+4. Run `npm run i18n:check`: it fails while a language misses a key, has an empty value or a different `{argument}`.
+
+`app/global-error.tsx` stays in English: it replaces the layout that knows the language.
 
 ### Webhooks
 

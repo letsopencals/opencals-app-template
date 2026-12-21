@@ -13,15 +13,10 @@ import {
 	Label,
 	Textarea,
 } from '@opencals/ui';
+import { useTranslations } from '@opencals/next-intl/runtime';
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import { clearNote, saveNote } from '../actions/notes';
 import { NOTE_MAX_LENGTH } from '../lib/notes/note-limits';
-
-const FAILURES = {
-	invalid_input: `Write a note of 1 to ${NOTE_MAX_LENGTH} characters.`,
-	unauthorized: 'Your session ended. Open the app again from the dashboard.',
-	unreachable: 'The app couldn’t reach its server. Try again in a moment.',
-} as const;
 
 /** What a call that rejects counts as: no fresh session could come (outside the dashboard), or the network failed. */
 const UNREACHABLE = { ok: false, error: 'unreachable' } as const;
@@ -31,6 +26,12 @@ const UNREACHABLE = { ok: false, error: 'unreachable' } as const;
  * rejected call shows a toast and keeps the page as it was.
  */
 export function NoteForm({ initialText }: { initialText: string }) {
+	const t = useTranslations('notes');
+	const failures = {
+		invalid_input: t('failures.invalid_input', 'Write a note of 1 to {max} characters.', { max: NOTE_MAX_LENGTH }),
+		unauthorized: t('failures.unauthorized', 'Your session ended. Open the app again from the dashboard.'),
+		unreachable: t('failures.unreachable', 'The app couldn’t reach its server. Try again in a moment.'),
+	};
 	const save = useOpencalsAction(saveNote);
 	const clear = useOpencalsAction(clearNote);
 	const toast = useToast();
@@ -49,21 +50,21 @@ export function NoteForm({ initialText }: { initialText: string }) {
 			const result = await save({ text }).catch(() => UNREACHABLE);
 
 			if (!result.ok) {
-				toast(FAILURES[result.error], 'error');
+				toast(failures[result.error], 'error');
 				return;
 			}
 
 			setText(result.text);
 			setSavedText(result.text);
-			toast('Note saved', 'success');
+			toast(t('saved', 'Note saved'), 'success');
 		});
 	};
 
 	const onClear = async () => {
 		const confirmed = await confirm({
-			title: 'Clear your note?',
-			message: 'The note is deleted for good.',
-			confirmLabel: 'Clear note',
+			title: t('clearTitle', 'Clear your note?'),
+			message: t('clearMessage', 'The note is deleted for good.'),
+			confirmLabel: t('clearConfirm', 'Clear note'),
 			destructive: true,
 		});
 
@@ -75,13 +76,13 @@ export function NoteForm({ initialText }: { initialText: string }) {
 			const result = await clear().catch(() => UNREACHABLE);
 
 			if (!result.ok) {
-				toast(FAILURES[result.error], 'error');
+				toast(failures[result.error], 'error');
 				return;
 			}
 
 			setText('');
 			setSavedText('');
-			toast('Note cleared', 'success');
+			toast(t('cleared', 'Note cleared'), 'success');
 		});
 	};
 
@@ -89,11 +90,11 @@ export function NoteForm({ initialText }: { initialText: string }) {
 		<Card>
 			<form onSubmit={onSubmit}>
 				<CardHeader>
-					<CardTitle>Your note</CardTitle>
-					<CardDescription>Only you can see it, and only in this store.</CardDescription>
+					<CardTitle>{t('title', 'Your note')}</CardTitle>
+					<CardDescription>{t('description', 'Only you can see it, and only in this store.')}</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-2">
-					<Label htmlFor={fieldId}>Note</Label>
+					<Label htmlFor={fieldId}>{t('label', 'Note')}</Label>
 					<Textarea
 						id={fieldId}
 						name="note"
@@ -109,10 +110,10 @@ export function NoteForm({ initialText }: { initialText: string }) {
 				</CardContent>
 				<CardFooter className="justify-end gap-2">
 					<Button type="button" variant="outline" disabled={busy || savedText === ''} onClick={onClear}>
-						{clearing ? 'Clearing…' : 'Clear'}
+						{clearing ? t('clearing', 'Clearing…') : t('clear', 'Clear')}
 					</Button>
 					<Button type="submit" disabled={busy}>
-						{saving ? 'Saving…' : 'Save note'}
+						{saving ? t('saving', 'Saving…') : t('save', 'Save note')}
 					</Button>
 				</CardFooter>
 			</form>

@@ -8,6 +8,7 @@
 #
 # Expected checkouts, next to this repo:
 #   ../apps-r/packages/app-bridge-next   @opencals/app-bridge-next
+#   ../apps-r/packages/next-intl         @opencals/next-intl
 #   ../frontend/packages/app-bridge      @opencals/app-bridge
 #   ../frontend/packages/ui              @opencals/ui
 #   ../admin-sdk                         @opencals/admin-sdk
@@ -30,6 +31,7 @@ packages=(
 	"frontend/packages/app-bridge"
 	"frontend/packages/ui"
 	"apps-r/packages/app-bridge-next"
+	"apps-r/packages/next-intl"
 )
 
 rm -rf "$out"

@@ -41,6 +41,7 @@ It expects these checkouts next to this repo, or in the folder named by `OPENCAL
 | Folder                            | Package                     |
 | --------------------------------- | --------------------------- |
 | `apps-r/packages/app-bridge-next` | `@opencals/app-bridge-next` |
+| `apps-r/packages/next-intl`       | `@opencals/next-intl`       |
 | `frontend/packages/app-bridge`    | `@opencals/app-bridge`      |
 | `frontend/packages/ui`            | `@opencals/ui`              |
 | `admin-sdk`                       | `@opencals/admin-sdk`       |

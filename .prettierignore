@@ -2,3 +2,5 @@
 node_modules/
 .local-packages/
 next-env.d.ts
+# Written by npm run i18n:sync, in its own format.
+messages/
