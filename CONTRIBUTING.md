@@ -13,7 +13,7 @@ The platform wiring files (they start with `// Opencals platform wiring: configu
 
 1. Fork the repo and create a branch.
 2. Install and run the app as the README describes.
-3. Make the change, with a test beside any parser or webhook handler you touch.
+3. Make the change, with a test beside any parser, action or webhook handler you touch.
 4. Run the checks CI runs:
 
    ```bash
