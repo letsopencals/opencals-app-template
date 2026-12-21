@@ -43,6 +43,7 @@ Imports go one way: `app/` imports `actions/`, `components/` and `lib/`; `compon
 - Scope every read and write to `session.storeId` (and `session.userId` for a member’s own data). Never trust a store or member id sent by the client.
 - Return plain data. Results are `{ ok: false, error: 'unauthorized' | 'invalid_input' }` or what `fn` returns.
 - Call it from a client component through `useOpencalsAction(action)`.
+- Test it beside the action (`actions/<feature>.test.ts`) with `runAction(action, input, { session })` from `@opencals/app-bridge-next/testing`, which runs it as a session made by `sessionFromVerifiedClaims`. `actions/notes.test.ts` shows how.
 
 ## Calling the Admin API
 
@@ -73,4 +74,4 @@ npm test
 npm run build
 ```
 
-Add or update a test beside each parser and webhook handler you change (`*.test.ts`).
+Add or update a test beside each parser, action and webhook handler you change (`*.test.ts`).
