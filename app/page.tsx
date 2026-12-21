@@ -1,5 +1,4 @@
 import { OpencalsSessionRefresh } from '@opencals/app-bridge-next/react';
-import { AppNavMenu } from '../components/app-nav-menu';
 import { HostContextCard } from '../components/host-context-card';
 import { NoAccessAlert } from '../components/no-access-alert';
 import { OverviewTitleBar } from '../components/overview-title-bar';
@@ -19,7 +18,6 @@ export default async function OverviewPage() {
 
 	return (
 		<main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-			<AppNavMenu />
 			<OverviewTitleBar />
 			{member.ok ? null : <NoAccessAlert noAccess={member} />}
 			{store ? <StoreCard store={store} /> : null}

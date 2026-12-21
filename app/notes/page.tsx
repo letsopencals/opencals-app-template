@@ -1,5 +1,4 @@
 import { OpencalsSessionRefresh } from '@opencals/app-bridge-next/react';
-import { AppNavMenu } from '../../components/app-nav-menu';
 import { NoteForm } from '../../components/note-form';
 import { NotesTitleBar } from '../../components/notes-title-bar';
 import { readNote } from '../../lib/notes/note-store';
@@ -16,7 +15,6 @@ export default async function NotesPage() {
 
 	return (
 		<main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-			<AppNavMenu />
 			<NotesTitleBar />
 			<NoteForm initialText={note} />
 		</main>

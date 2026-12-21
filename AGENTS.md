@@ -9,7 +9,7 @@ Platform wiring files start with `// Opencals platform wiring: configure, don't 
 - `opencals.server.ts`: `appHandle`, `access`, `storage` and other `createOpencalsApp` options
 - `proxy.ts`: the `matcher` only
 - `next.config.ts`: Next options inside `withOpencals({ ... })`
-- `app/layout.tsx`: `metadata` only
+- `app/layout.tsx`: `metadata` and the provider's `navMenu` only
 - `app/api/webhooks/route.ts`: the topic-to-handler map only
 
 Everything else is the app’s own code. Put it where its role says:
@@ -33,8 +33,8 @@ Imports go one way: `app/` imports `actions/`, `components/` and `lib/`; `compon
    }
    ```
 
-3. Render `<AppNavMenu />` and a title-bar component, and add the page to `NAV_ITEMS` in `lib/navigation.ts`.
-4. Navigating inside the app: after `router.push(path)`, call `useNavigate()(path)` so the dashboard’s address bar follows.
+3. Render a title-bar component, and add the page to `NAV_ITEMS` in `lib/navigation.ts` for a link in the dashboard sidebar.
+4. Navigate inside the app with `<Link>` or `router.push(path)`. `<OpencalsProvider>` reports each route change to the dashboard, so its address bar follows; don’t call `useNavigate` for that.
 
 ## Adding a server action
 
@@ -55,7 +55,7 @@ Imports go one way: `app/` imports `actions/`, `components/` and `lib/`; `compon
 
 - Use `@opencals/ui` components (`Card`, `Button`, `Alert`, `Textarea`, ...) and Tailwind classes on its tokens (`text-muted-foreground`, `bg-card`).
 - Paint no background on `html`, `body` or the page: the app shows the dashboard’s canvas.
-- For the title bar, sidebar links, toasts and confirm dialogs, use the hooks from `@opencals/app-bridge/react`, not your own chrome.
+- For the title bar, toasts and confirm dialogs, use the hooks from `@opencals/app-bridge/react`, not your own chrome. Sidebar links come from `NAV_ITEMS` in `lib/navigation.ts`.
 - No cookies for app state (the frame is third-party) and no `window.top`.
 
 ## Webhooks

@@ -3,6 +3,7 @@ import { OpencalsHead } from '@opencals/app-bridge-next/head';
 import { OpencalsProvider } from '@opencals/app-bridge-next/react';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { NAV_ITEMS } from '../lib/navigation';
 import { opencals } from '../opencals.server';
 import './globals.css';
 
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 				<OpencalsHead app={opencals} />
 			</head>
 			<body>
-				<OpencalsProvider>{children}</OpencalsProvider>
+				<OpencalsProvider navMenu={NAV_ITEMS}>{children}</OpencalsProvider>
 			</body>
 		</html>
 	);

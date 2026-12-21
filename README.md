@@ -20,13 +20,13 @@ This template shows each of those pieces once:
 
 Two kinds of files live in this repo. The platform files start with `// Opencals platform wiring: configure, don't edit.` You set their configuration once; everything else is yours.
 
-| Set up once (configure, don’t edit)                                   | Your app (edit freely)                                                          |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `opencals.server.ts`: the app’s one config (handle, access, storage)  | `app/**/page.tsx`: your pages                                                   |
-| `proxy.ts`: the frame headers and the first page load’s session token | `app/loading.tsx`, `app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx` |
-| `next.config.ts`: the Next config, wrapped with `withOpencals`        | `actions/`: server actions, one file per feature                                |
-| `app/layout.tsx`: the head script and the dashboard provider          | `components/`: one component per file                                           |
-| `app/api/webhooks/route.ts`: one line per webhook topic you handle    | `lib/`: your logic, data access and webhook handlers                            |
+| Set up once (configure, don’t edit)                                             | Your app (edit freely)                                                          |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `opencals.server.ts`: the app’s one config (handle, access, storage)            | `app/**/page.tsx`: your pages                                                   |
+| `proxy.ts`: the frame headers and the first page load’s session token           | `app/loading.tsx`, `app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx` |
+| `next.config.ts`: the Next config, wrapped with `withOpencals`                  | `actions/`: server actions, one file per feature                                |
+| `app/layout.tsx`: the head script, the dashboard provider and its sidebar links | `components/`: one component per file                                           |
+| `app/api/webhooks/route.ts`: one line per webhook topic you handle              | `lib/`: your logic, data access and webhook handlers                            |
 
 `app/globals.css` sits in between: keep its two imports and add your own styles below them.
 
@@ -93,7 +93,9 @@ On the client, call actions through `useOpencalsAction(action)`. When a session 
 
 ### The dashboard around the app
 
-The hooks in `@opencals/app-bridge/react` talk to the dashboard: `useTitleBar`, `useNavMenu`, `useToast`, `useConfirm`, `useNavigate` and `useHostContext`. The components in `components/` use each of them. The dashboard’s theme reaches the page as CSS variables, so the [`@opencals/ui`](https://github.com/letsopencals/frontend/tree/main/packages/ui) components follow it into dark mode. The page paints no background of its own and shows the dashboard’s canvas.
+`<OpencalsProvider>` in `app/layout.tsx` keeps the dashboard and the app in step. It puts `NAV_ITEMS` from `lib/navigation.ts` under the app in the dashboard sidebar, and it reports each of the app’s route changes to the dashboard’s address bar. Navigate with `<Link>` or `router.push` as in any Next.js app.
+
+The hooks in `@opencals/app-bridge/react` do the rest: `useTitleBar`, `useToast`, `useConfirm` and `useHostContext`. The components in `components/` use each of them. The dashboard’s theme reaches the page as CSS variables, so the [`@opencals/ui`](https://github.com/letsopencals/frontend/tree/main/packages/ui) components follow it into dark mode. The page paints no background of its own and shows the dashboard’s canvas.
 
 ### Webhooks
 
