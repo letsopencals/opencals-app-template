@@ -14,7 +14,7 @@ export const opencals = createOpencalsApp({
 	appHandle: APP_HANDLE,
 	// `personal`: the member's own Admin API token. Add `store: true` if the app acts for the whole store.
 	access: { personal: true },
-	// Memory is for development: it forgets tokens on restart and isn't shared between servers. In production pass
-	// your own `AppStorage` (README, "Storage in production").
-	storage: memoryStorage({ key: APP_HANDLE }),
+	// Built at first use, never during `next build`. Memory is for development: it forgets tokens on restart and isn't
+	// shared between servers. In production return your own `AppStorage` (README, "Storage in production").
+	storage: () => memoryStorage({ key: APP_HANDLE }),
 });

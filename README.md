@@ -109,7 +109,13 @@ The hooks in `@opencals/app-bridge/react` do the rest: `useTitleBar`, `useToast`
 
 ## Storage in production
 
-`memoryStorage()` keeps Admin API tokens and handled webhook deliveries in the server’s memory. It loses them on every restart and doesn’t share them between server instances, so use it for development only. In production, implement `AppStorage` over your own database and pass it in `opencals.server.ts`. `storage` also takes a function that returns it, called at first use, for storage whose settings exist only at run time:
+`opencals.server.ts` passes storage as a function, which the package calls at first use, so `next build` never builds it:
+
+```ts
+storage: () => memoryStorage({ key: APP_HANDLE }),
+```
+
+Memory storage keeps Admin API tokens and handled webhook deliveries in the server’s memory. The key makes every Next bundle of one server share the same memory. It loses everything on restart and doesn’t share it between server instances, so use it for development only. In production, implement `AppStorage` over your own database and return it from the same function, where settings that exist only at run time are already set:
 
 ```ts
 import type { AppStorage } from '@opencals/app-bridge-next';
@@ -131,7 +137,7 @@ export function databaseStorage(): AppStorage {
 }
 ```
 
-Each method’s contract is in the [`@opencals/app-bridge-next` README](https://github.com/letsopencals/apps/tree/main/packages/app-bridge-next#storage): `put` stores a record only when it’s newer than the stored one, and `claim` must be atomic. Token records hold only ciphertext, encrypted with `OPENCALS_TOKEN_KEY`. The notes in `lib/notes/note-store.ts` are in memory too: move them to the same database.
+Then pass `storage: () => databaseStorage()` in `opencals.server.ts`. Each method’s contract is in the [`@opencals/app-bridge-next` README](https://github.com/letsopencals/apps/tree/main/packages/app-bridge-next#storage): `put` stores a record only when it’s newer than the stored one, and `claim` must be atomic. Token records hold only ciphertext, encrypted with `OPENCALS_TOKEN_KEY`. The notes in `lib/notes/note-store.ts` are in memory too: move them to the same database.
 
 ## Deploy
 
