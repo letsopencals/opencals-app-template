@@ -20,14 +20,32 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Before launch the @opencals packages aren't published, so there is no lockfile and npm ci can't run. Skip with
+      # a notice instead of failing; once package-lock.json is committed, every check below runs and must pass.
+      - id: lockfile
+        run: |
+          if [[ -f package-lock.json ]]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=Checks skipped::No package-lock.json yet: the @opencals packages are unpublished. See CONTRIBUTING.md, Before launch."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.lockfile.outputs.present == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run check:app-bridge
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test
-      - run: npm run build
+      - if: steps.lockfile.outputs.present == 'true'
+        run: npm ci
+      - if: steps.lockfile.outputs.present == 'true'
+        run: npm run check:app-bridge
+      - if: steps.lockfile.outputs.present == 'true'
+        run: npm run typecheck
+      - if: steps.lockfile.outputs.present == 'true'
+        run: npm run lint
+      - if: steps.lockfile.outputs.present == 'true'
+        run: npm run format:check
+      - if: steps.lockfile.outputs.present == 'true'
+        run: npm test
+      - if: steps.lockfile.outputs.present == 'true'
+        run: npm run build

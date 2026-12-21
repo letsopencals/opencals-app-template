@@ -49,12 +49,12 @@ The script builds each package, packs it with `npm pack` into `.local-packages/`
 
 Until launch:
 
-- There is no `package-lock.json`: a lockfile can't resolve packages that aren't published. CI fails until launch: `setup-node` finds no lockfile to cache, and `npm ci` needs one.
+- There is no `package-lock.json`: a lockfile can't resolve packages that aren't published. Without one, CI skips its checks with a notice, so run them yourself (above). Once `package-lock.json` is committed, CI runs every check and fails on any of them.
 
 At launch:
 
 1. Publish the packages. Bump the ranges between them together: the `@opencals/*` ranges in this `package.json` and the ones each package declares for the others (`@opencals/app-bridge-next` depends on `@opencals/app-bridge` and `@opencals/admin-sdk`). A `^0.0.1` range matches only `0.0.1`, so a package published at a new version with a stale range elsewhere installs twice.
 2. Delete `scripts/use-local-packages.sh`, `scripts/pin-local-versions.mjs` and this section.
 3. Run `npm install`, then `npm run check:app-bridge`: it fails when `@opencals/app-bridge` is installed more than once, which breaks every dashboard hook. CI runs it too.
-4. Commit `package-lock.json`.
+4. Commit `package-lock.json`. From then on CI runs every check; remove its lockfile step and the `if:` on each later step in `.github/workflows/ci.yml`, so a deleted lockfile fails CI instead of skipping it.
 5. Confirm the security contact address in `SECURITY.md` and remove its placeholder note.
