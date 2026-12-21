@@ -27,8 +27,8 @@ Two kinds of files live in this repo. The platform files start with `// Opencals
 | `proxy.ts`: the frame headers and the first page load’s session token           | `app/loading.tsx`, `app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx` |
 | `next.config.ts`: the Next config, wrapped with `withOpencals`                  | `actions/`: server actions, one file per feature                                |
 | `app/layout.tsx`: the head script, the dashboard provider and its sidebar links | `components/`: one component per file                                           |
-| `app/api/webhooks/route.ts`: one line per webhook topic you handle              |
-| `app/api/compliance/route.ts`: the compliance URL, with its erase handler       | `lib/`: your logic, data access and webhook handlers                            |
+| `app/api/webhooks/route.ts`: one line per webhook topic you handle              | `lib/`: your logic, data access and webhook handlers                            |
+| `app/api/compliance/route.ts`: the compliance URL, with its erase handler       |                                                                                 |
 
 `app/globals.css` sits in between: keep its two imports and add your own styles below them.
 

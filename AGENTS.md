@@ -15,7 +15,7 @@ Platform wiring files start with `// Opencals platform wiring: configure, don't 
 
 Everything else is the app’s own code. Put it where its role says:
 
-- **`app/`**: routes only (`page.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`, `route.ts`). A page composes components and calls `lib/`; it defines no components inline.
+- **`app/`**: routes only (`page.tsx`, `loading.tsx`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `route.ts`). A page composes components and calls `lib/`; it defines no components inline.
 - **`actions/`**: files that start with `'use server'`, one per feature
 - **`components/`**: one exported component per file, named after the file (`note-form.tsx` exports `NoteForm`). Add `'use client'` only when the component needs state, effects or bridge hooks.
 - **`lib/`**: logic and data access with no React or Next imports. Start a module with `import 'server-only'` when it must never reach the browser (storage, secrets).
