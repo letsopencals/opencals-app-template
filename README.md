@@ -95,7 +95,7 @@ On the client, call actions through `useOpencalsAction(action)`. When a session 
 
 `<OpencalsProvider>` in `app/layout.tsx` keeps the dashboard and the app in step. It puts `NAV_ITEMS` from `lib/navigation.ts` under the app in the dashboard sidebar, and it reports each of the app’s route changes to the dashboard’s address bar. Navigate with `<Link>` or `router.push` as in any Next.js app.
 
-The hooks in `@opencals/app-bridge/react` do the rest: `useTitleBar`, `useToast`, `useConfirm` and `useHostContext`. The components in `components/` use each of them. The dashboard’s theme reaches the page as CSS variables, so the [`@opencals/ui`](https://github.com/letsopencals/frontend/tree/main/packages/ui) components follow it into dark mode. The page paints no background of its own and shows the dashboard’s canvas.
+The hooks in `@opencals/app-bridge/react` do the rest: `useTitleBar`, `useToast`, `useConfirm` and `useHostContext`. The components in `components/` use each of them. The dashboard’s theme reaches the page as CSS variables, so the [`@opencals/ui`](https://github.com/letsopencals/frontend/tree/main/packages/ui) components follow it into dark mode. The provider also sets the `dark` class on `<html>` while the dashboard is dark, so Tailwind’s `dark:` utilities follow the dashboard, not the device’s setting. Pass `darkClass={false}` to the provider to turn that off. The page paints no background of its own and shows the dashboard’s canvas.
 
 ### Webhooks
 

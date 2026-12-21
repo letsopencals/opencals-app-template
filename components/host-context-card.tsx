@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton } f
 
 /**
  * What the dashboard says about where the app is open. Its theme needs no code: the provider in the root layout
- * writes the dashboard's colours onto this page, so the cards follow it into dark mode.
+ * writes the dashboard's colours onto this page and sets the `dark` class on `<html>` while the dashboard is dark, so
+ * the cards and any `dark:` utility follow the dashboard, not the device's setting.
  */
 export function HostContextCard() {
 	const host = useHostContext();

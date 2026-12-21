@@ -56,6 +56,7 @@ Imports go one way: `app/` imports `actions/`, `components/` and `lib/`; `compon
 
 - Use `@opencals/ui` components (`Card`, `Button`, `Alert`, `Textarea`, ...) and Tailwind classes on its tokens (`text-muted-foreground`, `bg-card`).
 - Paint no background on `html`, `body` or the page: the app shows the dashboard’s canvas.
+- `dark:` utilities follow the dashboard’s colour scheme: the provider sets the `dark` class on `<html>` while the dashboard is dark (`darkClass={false}` on the provider turns that off). Don’t read `prefers-color-scheme`.
 - For the title bar, toasts and confirm dialogs, use the hooks from `@opencals/app-bridge/react`, not your own chrome. Sidebar links come from `NAV_ITEMS` in `lib/navigation.ts`.
 - No cookies for app state (the frame is third-party) and no `window.top`.
 
