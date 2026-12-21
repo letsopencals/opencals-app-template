@@ -57,4 +57,3 @@ At launch:
 2. Delete `scripts/use-local-packages.sh`, `scripts/pin-local-versions.mjs`, this section and the pre-launch note under “Run it locally” in the README, which links here.
 3. Run `npm install`, then `npm run check:app-bridge`: it fails when `@opencals/app-bridge` is installed more than once, which breaks every dashboard hook. CI runs it too.
 4. Commit `package-lock.json`. From then on CI runs every check; remove its lockfile step and the `if:` on each later step in `.github/workflows/ci.yml`, so a deleted lockfile fails CI instead of skipping it.
-5. Confirm the security contact address in `SECURITY.md` and remove its placeholder note.
