@@ -36,7 +36,7 @@ Two kinds of files live in this repo. The platform files start with `// Opencals
 
 You need:
 
-- **Node.js 22.12 or later**
+- **Node.js 22.12 or a later 22, 24, or 26 and later**: the versions Vitest supports
 - **An Opencals organization with a store** to install the app on
 - **An app in your organization**: in the dashboard, open your organization’s **Apps** page and create one. Turn on **Embedded in the dashboard**, and copy its client id and client secret.
 - **An https URL for your local server**: a tunnel or local https is needed for the hosted dashboard to frame your local app. Run a tunnel (Cloudflare Tunnel or ngrok, for example) or serve the dev server over local https, and set the app’s **App URL** to that address. The Opencals CLI will set this up for you in a later release.
