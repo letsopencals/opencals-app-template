@@ -20,13 +20,13 @@ This template shows each of those pieces once:
 
 Two kinds of files live in this repo. The platform files start with `// Opencals platform wiring: configure, don't edit.` You set their configuration once; everything else is yours.
 
-| Set up once (configure, don’t edit)                                   | Your app (edit freely)                                  |
-| --------------------------------------------------------------------- | ------------------------------------------------------- |
-| `opencals.server.ts`: the app’s one config (handle, access, storage)  | `app/**/page.tsx`: your pages                           |
-| `proxy.ts`: the frame headers and the first page load’s session token | `app/loading.tsx`, `app/error.tsx`, `app/not-found.tsx` |
-| `next.config.ts`: the Next config, wrapped with `withOpencals`        | `actions/`: server actions, one file per feature        |
-| `app/layout.tsx`: the head script and the dashboard provider          | `components/`: one component per file                   |
-| `app/api/webhooks/route.ts`: one line per webhook topic you handle    | `lib/`: your logic, data access and webhook handlers    |
+| Set up once (configure, don’t edit)                                   | Your app (edit freely)                                                          |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `opencals.server.ts`: the app’s one config (handle, access, storage)  | `app/**/page.tsx`: your pages                                                   |
+| `proxy.ts`: the frame headers and the first page load’s session token | `app/loading.tsx`, `app/error.tsx`, `app/global-error.tsx`, `app/not-found.tsx` |
+| `next.config.ts`: the Next config, wrapped with `withOpencals`        | `actions/`: server actions, one file per feature                                |
+| `app/layout.tsx`: the head script and the dashboard provider          | `components/`: one component per file                                           |
+| `app/api/webhooks/route.ts`: one line per webhook topic you handle    | `lib/`: your logic, data access and webhook handlers                            |
 
 `app/globals.css` sits in between: keep its two imports and add your own styles below them.
 
@@ -41,7 +41,7 @@ You need:
 
 ## Run it locally
 
-1. Copy the environment file and fill it in. `.env.example` describes each variable.
+1. Copy the environment file and fill it in. `.env.example` describes each variable. Set `OPENCALS_DASHBOARD_URL` to the origin of the dashboard you open the app from: the app can’t serve a page without it.
 
    ```bash
    cp .env.example .env.local
@@ -129,7 +129,7 @@ Each method’s contract is in the [`@opencals/app-bridge-next` README](https://
 
 The app runs on any host that runs Next.js: Vercel, or any Node.js server with `npm run build` and `npm start`.
 
-1. Set every variable from `.env.example` in the host’s settings. In production, `OPENCALS_DASHBOARD_URL` and `OPENCALS_TOKEN_KEY` are required.
+1. Set every variable from `.env.example` in the host’s settings. `OPENCALS_DASHBOARD_URL` is required in every environment, and `OPENCALS_TOKEN_KEY` in production.
 2. Pass your own `AppStorage` in `opencals.server.ts` (see [Storage in production](#storage-in-production)).
 3. Set the app’s **App URL** in Opencals to the deployed address, and its webhook addresses to `https://your_app_host/api/webhooks`.
 
