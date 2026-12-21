@@ -8,9 +8,7 @@ export default defineConfig({
 	},
 	test: {
 		environment: 'node',
-		include: ['**/*.test.ts'],
-		// Run app-bridge-next through Vite, which resolves its extensionless `next/*` imports as Next does.
-		server: { deps: { inline: [/@opencals\/app-bridge-next/] } },
+		include: ['**/*.test.ts', '**/*.test.tsx'],
 		exclude: ['node_modules/**', '.next/**', '.local-packages/**'],
 	},
 });
