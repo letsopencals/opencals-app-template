@@ -20,23 +20,33 @@ import { NOTE_MAX_LENGTH } from '../lib/notes/note-limits';
 const FAILURES = {
 	invalid_input: `Write a note of 1 to ${NOTE_MAX_LENGTH} characters.`,
 	unauthorized: 'Your session ended. Open the app again from the dashboard.',
+	unreachable: 'The app couldn’t reach its server. Try again in a moment.',
 } as const;
 
-/** Edits the member's note: saves it, or clears it after the dashboard's confirm dialog. */
+/** What a call that rejects counts as: no fresh session could come (outside the dashboard), or the network failed. */
+const UNREACHABLE = { ok: false, error: 'unreachable' } as const;
+
+/**
+ * Edits the member's note: saves it, or clears the saved note after the dashboard's confirm dialog. A failed or
+ * rejected call shows a toast and keeps the page as it was.
+ */
 export function NoteForm({ initialText }: { initialText: string }) {
 	const save = useOpencalsAction(saveNote);
 	const clear = useOpencalsAction(clearNote);
 	const toast = useToast();
 	const confirm = useConfirm();
 	const [text, setText] = useState(initialText);
-	const [pending, startTransition] = useTransition();
+	const [savedText, setSavedText] = useState(initialText);
+	const [saving, startSaving] = useTransition();
+	const [clearing, startClearing] = useTransition();
 	const fieldId = useId();
 	const countId = useId();
+	const busy = saving || clearing;
 
 	const onSubmit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		startTransition(async () => {
-			const result = await save({ text });
+		startSaving(async () => {
+			const result = await save({ text }).catch(() => UNREACHABLE);
 
 			if (!result.ok) {
 				toast(FAILURES[result.error], 'error');
@@ -44,24 +54,25 @@ export function NoteForm({ initialText }: { initialText: string }) {
 			}
 
 			setText(result.text);
+			setSavedText(result.text);
 			toast('Note saved', 'success');
 		});
 	};
 
-	const onClear = () => {
-		startTransition(async () => {
-			const confirmed = await confirm({
-				title: 'Clear your note?',
-				message: 'The note is deleted for good.',
-				confirmLabel: 'Clear note',
-				destructive: true,
-			});
+	const onClear = async () => {
+		const confirmed = await confirm({
+			title: 'Clear your note?',
+			message: 'The note is deleted for good.',
+			confirmLabel: 'Clear note',
+			destructive: true,
+		});
 
-			if (!confirmed) {
-				return;
-			}
+		if (!confirmed) {
+			return;
+		}
 
-			const result = await clear();
+		startClearing(async () => {
+			const result = await clear().catch(() => UNREACHABLE);
 
 			if (!result.ok) {
 				toast(FAILURES[result.error], 'error');
@@ -69,6 +80,7 @@ export function NoteForm({ initialText }: { initialText: string }) {
 			}
 
 			setText('');
+			setSavedText('');
 			toast('Note cleared', 'success');
 		});
 	};
@@ -96,11 +108,11 @@ export function NoteForm({ initialText }: { initialText: string }) {
 					</p>
 				</CardContent>
 				<CardFooter className="justify-end gap-2">
-					<Button type="button" variant="outline" disabled={pending || text === ''} onClick={onClear}>
-						Clear
+					<Button type="button" variant="outline" disabled={busy || savedText === ''} onClick={onClear}>
+						{clearing ? 'Clearing…' : 'Clear'}
 					</Button>
-					<Button type="submit" disabled={pending}>
-						Save note
+					<Button type="submit" disabled={busy}>
+						{saving ? 'Saving…' : 'Save note'}
 					</Button>
 				</CardFooter>
 			</form>
