@@ -2,7 +2,9 @@
 
 ## Reporting a vulnerability
 
-Email security_contact_address with what you found and how to reproduce it. Please don't open a public issue, and don't include real client secrets, tokens or customer data in the report.
+> **Placeholder until launch:** the address below is to be confirmed. Don't publish this repo before it is.
+
+Email security@opencals.com (to be confirmed) with what you found and how to reproduce it. Please don't open a public issue, and don't include real client secrets, tokens or customer data in the report.
 
 ## What counts
 

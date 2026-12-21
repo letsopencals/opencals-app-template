@@ -57,3 +57,4 @@ At launch:
 2. Delete `scripts/use-local-packages.sh`, `scripts/pin-local-versions.mjs` and this section.
 3. Run `npm install`, then `npm run check:app-bridge`: it fails when `@opencals/app-bridge` is installed more than once, which breaks every dashboard hook. CI runs it too.
 4. Commit `package-lock.json`.
+5. Confirm the security contact address in `SECURITY.md` and remove its placeholder note.
