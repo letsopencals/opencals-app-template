@@ -11,6 +11,7 @@ Platform wiring files start with `// Opencals platform wiring: configure, don't 
 - `next.config.ts`: Next options inside `withOpencals({ ... })`
 - `i18n/request.ts`: nothing; list a new message namespace in `i18n/namespaces.ts`
 - `app/layout.tsx`: `metadata` and the provider's `navMenu` only (its labels are `t()` calls)
+- `app/(extensions)/layout.tsx`: nothing; it is the layout of the dashboard extensions
 - `app/api/webhooks/route.ts`: the topic-to-handler map only
 - `app/api/compliance/route.ts`: nothing; change what it erases in `lib/webhooks/erase-store-data.ts`
 
@@ -69,6 +70,19 @@ Imports go one way: `app/` imports `actions/`, `components/` and `lib/`; `compon
 - Values go in ICU arguments (`t('greeting', 'Hello {name}', { name })`), counts in plurals (`{count, plural, one {# note} other {# notes}}`), inline markup in `t.rich` with tags.
 - After adding or changing strings, run `npm run i18n:sync`, fill any empty value in `messages/<locale>/*.json` for every language in `locales`, and run `npm run i18n:check`. A new namespace goes in `i18n/namespaces.ts`. Give a key whose meaning changes a new name, so other languages come back empty for translating.
 - Dates, times and numbers: next-intl's `useFormatter`/`getFormatter`, with the store's time zone.
+
+## Dashboard extensions
+
+Extensions are pages the dashboard frames on its own appointment, order and customer pages: a block (a card) or an action (an item in More actions that opens a dialog). They live in `app/(extensions)/extensions/<name>/page.tsx`, under the `app/(extensions)/layout.tsx` layout (platform wiring).
+
+- Start the page with `const auth = await opencals.authenticate.extension('<target>')`, and render `<OpencalsOpenInApp />` (from `@opencals/app-bridge-next/react`, with `t()` texts) when `!auth.ok`. Never use `authenticate.optional()` or `<OpencalsSessionRefresh />` here: full-page helpers refuse extension tokens, and an extension must never refresh to get one.
+- The record is `auth.extension.selected.id`, from the signed token. Never read a record id from `searchParams`, the URL, a cookie or an action's input. `useExtension()?.resourceId` is for display only.
+- Server actions of an extension use `opencals.action.extension('<target>', parse, fn)` and read the record from `fn`'s `extension.selected.id`. Use the target of the page the action is called from: a block and an action are two targets, so each needs its own server action; share the logic in `lib/`.
+- Wrap a block's content in `<ExtensionBlock>` (padding, no background). Pass `hidden` and a `summary` (a `t()` call, up to 60 characters) when the record has nothing to show. In an action's dialog, close with `useExtension()?.close({ refresh: true })` after a change, or `close()` to cancel.
+- Nothing in an extension may take the viewport's height (`min-h-screen`, `h-screen`, `h-dvh`, `100vh`): the dashboard sizes the frame to the content. Use padding, not margins, on the outer element.
+- No title bar, nav menu, `useNavigate`, `useConfirm` or redirects in extensions: the dashboard drops them. Toasts, links opened in a new tab (`_blank`) and `useExtension()?.openApp(path)` work.
+- Add the handle, target, title and path to the README's extensions table, so whoever sets up the app can declare it on the app's page in the organization (the app also needs the record's view key: `appointments.view`, `orders.view` or `customers.view`).
+- Test each extension action with `runAction` and a session from `testExtensionSession(target, recordId)` in `test/session.ts`, including a full-page session and another target's being answered `unauthorized`. `actions/appointment-notes.test.ts` shows how.
 
 ## Webhooks
 

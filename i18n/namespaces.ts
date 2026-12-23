@@ -3,4 +3,4 @@
  * is what `useTranslations('…')` or `getTranslations('…')` names. `npm run i18n:check` fails while this list and the
  * files in `messages/en` differ.
  */
-export const MESSAGE_NAMESPACES = ['app', 'notes', 'overview'] as const;
+export const MESSAGE_NAMESPACES = ['app', 'extensions', 'notes', 'overview'] as const;
