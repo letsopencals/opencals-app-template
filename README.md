@@ -30,7 +30,7 @@ Two kinds of files live in this repo. The platform files start with `// Opencals
 | `app/layout.tsx`: the head script, the dashboard provider and its sidebar links | `components/`: one component per file                                           |
 | `app/api/webhooks/route.ts`: one line per webhook topic you handle              | `lib/`: your logic, data access and webhook handlers                            |
 | `app/api/compliance/route.ts`: the compliance URL, with its erase handler       | `messages/`: the app’s words, one folder per language                           |
-| `i18n/request.ts`: next-intl’s language and messages for each request           |                                                                                 |
+| `i18n/request.ts`: next-intl’s language and messages for each request           | `i18n/namespaces.ts`, `global.d.ts`: the list of message files, and their types |
 | `app/(extensions)/layout.tsx`: the layout of the dashboard extensions           | `app/(extensions)/loading.tsx`, `app/(extensions)/error.tsx`                    |
 
 `app/globals.css` sits in between: keep its two imports and add your own styles below them.
@@ -42,31 +42,43 @@ You need:
 - **Node.js 22.12 or a later 22, 24, or 26 and later**: the versions Vitest supports
 - **An Opencals organization with a store** to install the app on
 - **An app in your organization**: in the dashboard, open your organization’s **Apps** page and create one. Turn on **Embedded in the dashboard**, and copy its client id and client secret.
-- **An https URL for your local server**: a tunnel or local https is needed for the hosted dashboard to frame your local app. Run a tunnel (Cloudflare Tunnel or ngrok, for example) or serve the dev server over local https, and set the app’s **App URL** to that address. The Opencals CLI will set this up for you in a later release.
+- **A public https address for your local server**: the dashboard frames your app from there, and Opencals sends webhooks to it. A tunnel (Cloudflare Tunnel or ngrok, for example) gives you one.
 
 ## Run it locally
 
-1. Copy the environment file and fill it in. `.env.example` describes each variable. Set `OPENCALS_DASHBOARD_URL` to the origin of the dashboard you open the app from: the app can’t serve a page without it.
+1. Start your tunnel to `http://localhost:3000`, and set the app’s **App URL** in Opencals to the tunnel’s address.
+2. Copy the environment file and fill it in. `.env.example` describes each variable. Set `APP_BASE_URL` to the tunnel’s address, and `OPENCALS_DASHBOARD_URL` to the origin of the dashboard you open the app from: the app can’t serve a page without it.
 
    ```bash
    cp .env.example .env.local
    ```
 
-2. Install and start the dev server:
+3. Install and start the dev server:
 
    ```bash
    npm install
    npm run dev
    ```
 
-   Until the `@opencals` packages are published to npm, `npm install` can’t find them. Install them from local checkouts as [Before launch in CONTRIBUTING.md](CONTRIBUTING.md#before-launch) describes, then run `npm run dev`.
+   Until the `@opencals` packages are published to npm, `npm install` can’t find them. Install them from tarballs as [Before launch in CONTRIBUTING.md](CONTRIBUTING.md#before-launch) describes, then run `npm run dev`.
 
-3. Start your tunnel to `http://localhost:3000`, and make sure the app’s **App URL** points at it.
 4. Install the app on your store, then open it from **Apps** in the dashboard sidebar.
 
 Opened outside the dashboard, the app shows “Open this app from your Opencals dashboard.” That’s expected: only the dashboard sends a session token.
 
-To receive webhooks locally, subscribe the app to `appointments/created` with the address `https://your_tunnel_host/api/webhooks`, and set `OPENCALS_WEBHOOK_SECRET` to the app’s webhook signing secret.
+To receive webhooks locally, subscribe the app to `appointments/created` with the address `<APP_BASE_URL>/api/webhooks`, and set `OPENCALS_WEBHOOK_SECRET` to the app’s webhook signing secret.
+
+### The app’s public address
+
+`APP_BASE_URL` is the address the app is reached at from outside. In `next dev`, `withOpencals` in `next.config.ts` adds its host to Next’s `allowedDevOrigins`, so the dev server answers the script and hot-reload requests that come through your tunnel. Next reads it at startup: restart the dev server when the tunnel’s address changes. When your code needs a full address of its own, such as an OAuth redirect URL, build it from `APP_BASE_URL` too, not from the request, which can carry the local address behind a tunnel.
+
+These addresses in Opencals start with it as well:
+
+| Setting in Opencals | Address                         |
+| ------------------- | ------------------------------- |
+| App URL             | `<APP_BASE_URL>`                |
+| Webhook addresses   | `<APP_BASE_URL>/api/webhooks`   |
+| Compliance URL      | `<APP_BASE_URL>/api/compliance` |
 
 ## How the pieces fit
 
@@ -102,20 +114,20 @@ On the client, call actions through `useOpencalsAction(action)`. When a session 
 
 `<OpencalsProvider>` in `app/layout.tsx` keeps the dashboard and the app in step. It puts the `navMenu` links under the app in the dashboard sidebar, and it reports each of the app’s route changes to the dashboard’s address bar. Navigate with `<Link>` or `router.push` as in any Next.js app.
 
-The hooks in `@opencals/app-bridge/react` do the rest: `useTitleBar`, `useToast`, `useConfirm` and `useHostContext`. The components in `components/` use each of them. The dashboard’s theme reaches the page as CSS variables, so the [`@opencals/ui`](https://github.com/letsopencals/frontend/tree/main/packages/ui) components follow it into dark mode. The provider also sets the `dark` class on `<html>` while the dashboard is dark, so Tailwind’s `dark:` utilities follow the dashboard, not the device’s setting. Pass `darkClass={false}` to the provider to turn that off. The page paints no background of its own and shows the dashboard’s canvas.
+The hooks in `@opencals/app-bridge/react` do the rest: `useTitleBar`, `useToast`, `useConfirm` and `useHostContext`. The components in `components/` use each of them. The dashboard’s theme reaches the page as CSS variables, so the [`@opencals/ui`](https://www.npmjs.com/package/@opencals/ui) components follow it into dark mode. The provider also sets the `dark` class on `<html>` while the dashboard is dark, so Tailwind’s `dark:` utilities follow the dashboard, not the device’s setting. Pass `darkClass={false}` to the provider to turn that off. The page paints no background of its own and shows the dashboard’s canvas.
 
 ### Languages
 
 The dashboard opens the app in the member’s language, one of the 17 it speaks, and reloads it when the member switches. The app is translated with [next-intl](https://next-intl.dev): `opencals.locale()` gives the member’s language in pages, server actions and route handlers, as one of the `locales` in `opencals.server.ts`, and English for any other; `i18n/request.ts` loads that language’s messages. The template ships English only (`locales: ['en']`).
 
-Every string the app shows is a `t('key', 'English')` call: `useTranslations('namespace')` from `@opencals/next-intl/runtime` in components (server or client), `await getTranslations('namespace')` from `@opencals/next-intl/server` in async pages and server code. The English stays beside the code; `npm run i18n:sync` writes it into `messages/en/<namespace>.json`. Format dates and times with next-intl’s formatter (`useFormatter`), naming the store’s time zone.
+Every string the app shows is a `t('key')` call: `useTranslations('namespace')` from `next-intl` in components (server or client), `await getTranslations('namespace')` from `next-intl/server` in async pages and server code. The words are in `messages/<locale>/<namespace>.json`. `global.d.ts` types the keys by the English files, so `npm run typecheck` fails on a key English doesn’t have. Format dates and times with next-intl’s formatter (`useFormatter`), naming the store’s time zone.
 
-To add a string, write the `t()` call and run `npm run i18n:sync`. A new namespace also goes in `i18n/namespaces.ts`.
+To add a string, add its key to `messages/en/<namespace>.json` and to every other language, and call `t()` with it. A new namespace also goes in `i18n/namespaces.ts` and `global.d.ts`.
 
 To add a language:
 
-1. Add it to `additionalLocales` in `next-intl-sync.config.ts` and to `locales` in `opencals.server.ts` (`DASHBOARD_LOCALES` from `@opencals/app-bridge-next` lists all of the dashboard’s).
-2. Run `npm run i18n:sync`: it writes `messages/<locale>/` with every key empty.
+1. Add it to `locales` in `opencals.server.ts` (`DASHBOARD_LOCALES` from `@opencals/app-bridge-next` lists all of the dashboard’s).
+2. Copy `messages/en` to `messages/<locale>`.
 3. Translate every value. Keep each `{argument}` and `<tag>` as it is in English, and write a count’s plural forms as the language needs them (`{count, plural, one {# note} few {# notes} other {# notes}}`).
 4. Run `npm run i18n:check`: it fails while a language misses a key, has an empty value or a different `{argument}`.
 
@@ -139,7 +151,7 @@ The pages live in `app/(extensions)/`, a route group whose layout has no title b
 3. **Declare it** on the app’s page in your organization, under **Extensions**: a handle (lower-case letters, digits and hyphens), the target, a title of up to 40 characters (the dashboard shows it with your logo) and the page’s path. The table above has the template’s two. The app must be embedded.
 4. **Open a record.** Saved declarations show in every store with the app installed, on the next page view, to members whose level opens the app. Run `npm run dev` with your tunnel as in [Run it locally](#run-it-locally), open an appointment in the dashboard, and the block appears in its sidebar; the action is under **More actions**, then your app’s name. Edit the page and reload the dashboard page to see the change.
 
-Targets: `appointment.details.block`, `order.details.block`, `customer.details.block`, and the same three pages with `.action`. A page can have one block and up to five actions from each app; an app can declare up to 20. A block is 48 to 300 px high (taller content gets “Show more”); a dialog is 560 px wide, or 720 px with `size: large`. An extension can send toasts (shown with your app’s name), open links in a new tab, and open your app’s full page with `useExtension()?.openApp('/path')`; the title bar, sidebar links, confirm dialogs and navigation are for full pages only. The [package docs](https://github.com/letsopencals/apps/tree/main/packages/app-bridge-next#dashboard-extensions) have the details.
+Targets: `appointment.details.block`, `order.details.block`, `customer.details.block`, and the same three pages with `.action`. A page can have one block and up to five actions from each app; an app can declare up to 20. A block is 48 to 300 px high (taller content gets “Show more”); a dialog is 560 px wide, or 720 px with `size: large`. An extension can send toasts (shown with your app’s name), open links in a new tab, and open your app’s full page with `useExtension()?.openApp('/path')`; the title bar, sidebar links, confirm dialogs and navigation are for full pages only. The [package docs](https://github.com/letsopencals/app-bridge/tree/main/packages/app-bridge-next#dashboard-extensions) have the details.
 
 ### Webhooks
 
@@ -177,19 +189,20 @@ export function databaseStorage(): AppStorage {
 }
 ```
 
-Then pass `storage: () => databaseStorage()` in `opencals.server.ts`. Each method’s contract is in the [`@opencals/app-bridge-next` README](https://github.com/letsopencals/apps/tree/main/packages/app-bridge-next#storage): `put` stores a record only when it’s newer than the stored one, and `claim` must be atomic. Token records hold only ciphertext, encrypted with `OPENCALS_TOKEN_KEY`. The notes in `lib/notes/note-store.ts` are in memory too: move them to the same database.
+Then pass `storage: () => databaseStorage()` in `opencals.server.ts`. Each method’s contract is in the [`@opencals/app-bridge-next` README](https://github.com/letsopencals/app-bridge/tree/main/packages/app-bridge-next#storage): `put` stores a record only when it’s newer than the stored one, and `claim` must be atomic. Token records hold only ciphertext, encrypted with `OPENCALS_TOKEN_KEY`. The notes in `lib/notes/note-store.ts` are in memory too: move them to the same database.
 
 ## Deploy
 
 The app runs on any host that runs Next.js: Vercel, or any Node.js server with `npm run build` and `npm start`.
 
-1. Set every variable from `.env.example` in the host’s settings. `OPENCALS_DASHBOARD_URL` is required in every environment, and `OPENCALS_TOKEN_KEY` in production.
+1. Set every variable from `.env.example` in the host’s settings, with the deployed address as `APP_BASE_URL`. `OPENCALS_DASHBOARD_URL` is required in every environment, and `OPENCALS_TOKEN_KEY` in production.
 2. Pass your own `AppStorage` in `opencals.server.ts` (see [Storage in production](#storage-in-production)).
-3. Set the app’s **App URL** in Opencals to the deployed address, its webhook addresses to `https://your_app_host/api/webhooks`, and its compliance URL to `https://your_app_host/api/compliance`.
+3. Set the app’s addresses in Opencals from `APP_BASE_URL`, as [The app’s public address](#the-apps-public-address) lists them.
 
 ## Troubleshooting
 
 - **The frame is blank**: the dashboard’s origin doesn’t match `OPENCALS_DASHBOARD_URL`, so the browser refuses to frame the app. Check the variable and restart the server.
+- **The `next dev` log warns about a blocked cross-origin request**: `APP_BASE_URL` isn’t the address the dashboard opens. Set it to your tunnel’s address and restart the dev server.
 - **“Open this app from your Opencals dashboard.” inside the dashboard**: the session token was refused. Check that `OPENCALS_CLIENT_ID` is this app’s client id and `OPENCALS_API_URL` is the API the dashboard uses.
 - **Every page answers “Internal Server Error”**: a setting the frame headers need is missing or invalid, most often `OPENCALS_DASHBOARD_URL`. The server log names the variable. Set it and restart the server.
 - **An error names a missing variable**: the package reads each setting at its first use and names the one it couldn’t read. Set it and try again.
@@ -202,10 +215,11 @@ The app runs on any host that runs Next.js: Vercel, or any Node.js server with `
 
 ## Docs
 
-- [`@opencals/app-bridge-next`](https://github.com/letsopencals/apps/tree/main/packages/app-bridge-next): the Next.js layer: config, sessions, Admin API access, actions, webhooks
-- [`@opencals/app-bridge`](https://github.com/letsopencals/frontend/tree/main/packages/app-bridge): the dashboard hooks and how a request is authenticated
-- [`@opencals/ui`](https://github.com/letsopencals/frontend/tree/main/packages/ui): the dashboard’s components and theme
+- [`@opencals/app-bridge-next`](https://github.com/letsopencals/app-bridge/tree/main/packages/app-bridge-next): the Next.js layer: config, sessions, Admin API access, actions, webhooks
+- [`@opencals/app-bridge`](https://github.com/letsopencals/app-bridge/tree/main/packages/app-bridge): the dashboard hooks and how a request is authenticated
+- [`@opencals/ui`](https://www.npmjs.com/package/@opencals/ui): the dashboard’s components and theme
 - [`@opencals/admin-sdk`](https://github.com/letsopencals/admin-sdk): the Admin API client, its errors and webhook topics
+- [Admin API docs](https://opencals.com/docs/admin-api/overview): the API itself, its permissions, webhooks and compliance requests
 
 ## Contributing, security and license
 
