@@ -14,6 +14,7 @@ This template shows each of those pieces once:
 - **The Admin API**: the overview page reads the store with `admin.member()`
 - **A server action**: the notes page saves a note through an action that checks the session and validates its input
 - **The dashboard**: a title bar with a button, sidebar links, toasts, a confirm dialog and the dashboard’s theme
+- **Dashboard extensions**: a note block on the dashboard’s appointment page, and an “Add note” action in its More actions menu
 - **Webhooks**: `/api/webhooks` logs each `appointments/created` delivery
 - **Compliance**: `/api/compliance` erases the store’s notes and Admin API tokens when Opencals sends `shop/redact`
 
@@ -30,6 +31,7 @@ Two kinds of files live in this repo. The platform files start with `// Opencals
 | `app/api/webhooks/route.ts`: one line per webhook topic you handle              | `lib/`: your logic, data access and webhook handlers                            |
 | `app/api/compliance/route.ts`: the compliance URL, with its erase handler       | `messages/`: the app’s words, one folder per language                           |
 | `i18n/request.ts`: next-intl’s language and messages for each request           |                                                                                 |
+| `app/(extensions)/layout.tsx`: the layout of the dashboard extensions           | `app/(extensions)/loading.tsx`, `app/(extensions)/error.tsx`                    |
 
 `app/globals.css` sits in between: keep its two imports and add your own styles below them.
 
@@ -118,6 +120,26 @@ To add a language:
 4. Run `npm run i18n:check`: it fails while a language misses a key, has an empty value or a different `{argument}`.
 
 `app/global-error.tsx` stays in English: it replaces the layout that knows the language.
+
+### Dashboard extensions
+
+An extension is a small page of your app that the dashboard shows on one of its own pages, bound to the record that page shows. A **block** is a card on the page; an **action** is an item under your app’s name in the page’s **More actions** menu, and opens a dialog. The template has one of each on the appointment page, both on the appointment’s note:
+
+| Handle             | Target                       | Title          | Path                           |
+| ------------------ | ---------------------------- | -------------- | ------------------------------ |
+| `appointment-note` | `appointment.details.block`  | `Booking note` | `/extensions/appointment-note` |
+| `add-note`         | `appointment.details.action` | `Add note`     | `/extensions/add-note`         |
+
+The pages live in `app/(extensions)/`, a route group whose layout has no title bar, no sidebar links and nothing that takes the window’s height: the dashboard sizes the frame to the content. The block page reads the session with `opencals.authenticate.extension('appointment.details.block')`, which answers `{ ok: false, reason }` for any token not minted for that block, and renders `<OpencalsOpenInApp reason={auth.reason} />` then: a frame reloaded without its token (`reason` `missing`) gets one from the dashboard once and reloads, a refused one stays as it is. The appointment comes from the token, as `auth.extension.selected.id`, never from the URL. Its server actions use `opencals.action.extension(target, parse, fn)`, which checks the same and hands `fn` the same id (`actions/appointment-notes.ts`). The block wraps its content in `<ExtensionBlock>` and hides itself while the appointment has no note. The action’s dialog saves the note and closes with `useExtension()?.close({ refresh: true })`, so the dashboard refreshes the page and the block shows the new note.
+
+#### Add a dashboard extension
+
+1. **Write the page** under `app/(extensions)/extensions/<name>/page.tsx`, starting with `opencals.authenticate.extension('<target>')`, and its actions with `opencals.action.extension('<target>', parse, fn)`. Use the target of the page the action belongs to: a block and an action are two targets, so each has its own server action.
+2. **Give the app the record’s view key** on its app page in your organization: `appointments.view`, `orders.view` or `customers.view`. Without it the dashboard doesn’t show the extension.
+3. **Declare it** on the app’s page in your organization, under **Extensions**: a handle (lower-case letters, digits and hyphens), the target, a title of up to 40 characters (the dashboard shows it with your logo) and the page’s path. The table above has the template’s two. The app must be embedded.
+4. **Open a record.** Saved declarations show in every store with the app installed, on the next page view, to members whose level opens the app. Run `npm run dev` with your tunnel as in [Run it locally](#run-it-locally), open an appointment in the dashboard, and the block appears in its sidebar; the action is under **More actions**, then your app’s name. Edit the page and reload the dashboard page to see the change.
+
+Targets: `appointment.details.block`, `order.details.block`, `customer.details.block`, and the same three pages with `.action`. A page can have one block and up to five actions from each app; an app can declare up to 20. A block is 48 to 300 px high (taller content gets “Show more”); a dialog is 560 px wide, or 720 px with `size: large`. An extension can send toasts (shown with your app’s name), open links in a new tab, and open your app’s full page with `useExtension()?.openApp('/path')`; the title bar, sidebar links, confirm dialogs and navigation are for full pages only. The [package docs](https://github.com/letsopencals/apps/tree/main/packages/app-bridge-next#dashboard-extensions) have the details.
 
 ### Webhooks
 

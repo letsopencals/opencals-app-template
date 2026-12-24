@@ -1,0 +1,16 @@
+{
+  "failures": {
+    "invalid_input": "Write a note of 1 to {max} characters.",
+    "unauthorized": "Your session ended. Reload the page.",
+    "unreachable": "The app couldn’t reach its server. Try again in a moment."
+  },
+  "saved": "Note saved",
+  "emptySummary": "No note yet: add one from More actions",
+  "edit": "Edit",
+  "label": "Note",
+  "cancel": "Cancel",
+  "saving": "Saving…",
+  "save": "Save",
+  "openInApp": "Open in app",
+  "unavailable": "The note can’t be shown here right now."
+}

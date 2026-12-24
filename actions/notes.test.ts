@@ -2,7 +2,7 @@ import { runAction } from '@opencals/app-bridge-next/testing';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { readNote } from '../lib/notes/note-store';
-import { testSession } from '../test/session';
+import { testExtensionSession, testSession } from '../test/session';
 import { clearNote, saveNote } from './notes';
 
 describe('saveNote', () => {
@@ -24,6 +24,13 @@ describe('saveNote', () => {
 
 		expect(await readNote(sameMemberOtherStore)).toBe('');
 		expect(await readNote(otherMemberSameStore)).toBe('');
+	});
+
+	it('answers unauthorized for an extension’s session: a full-app action never runs on a record-bound token', async () => {
+		const session = testExtensionSession('appointment.details.block');
+
+		expect(await runAction(saveNote, { text: 'Nope' }, { session })).toEqual({ ok: false, error: 'unauthorized' });
+		expect(await runAction(clearNote, undefined, { session })).toEqual({ ok: false, error: 'unauthorized' });
 	});
 
 	it('answers invalid_input for an empty note, and saves nothing', async () => {
