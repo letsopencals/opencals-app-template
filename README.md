@@ -31,7 +31,7 @@ Two kinds of files live in this repo. The platform files start with `// Opencals
 | `app/api/webhooks/route.ts`: one line per webhook topic you handle              | `lib/`: your logic, data access and webhook handlers                            |
 | `app/api/compliance/route.ts`: the compliance URL, with its erase handler       | `messages/`: the app’s words, one folder per language                           |
 | `i18n/request.ts`: next-intl’s language and messages for each request           |                                                                                 |
-| `app/(extensions)/layout.tsx`: the layout of the dashboard extensions           |                                                                                 |
+| `app/(extensions)/layout.tsx`: the layout of the dashboard extensions           | `app/(extensions)/loading.tsx`, `app/(extensions)/error.tsx`                    |
 
 `app/globals.css` sits in between: keep its two imports and add your own styles below them.
 
