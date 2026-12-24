@@ -13,7 +13,7 @@ import {
 	Label,
 	Textarea,
 } from '@opencals/ui';
-import { useTranslations } from '@opencals/next-intl/runtime';
+import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import { clearNote, saveNote } from '../actions/notes';
 import { NOTE_MAX_LENGTH } from '../lib/notes/note-limits';
@@ -28,9 +28,9 @@ const UNREACHABLE = { ok: false, error: 'unreachable' } as const;
 export function NoteForm({ initialText }: { initialText: string }) {
 	const t = useTranslations('notes');
 	const failures = {
-		invalid_input: t('failures.invalid_input', 'Write a note of 1 to {max} characters.', { max: NOTE_MAX_LENGTH }),
-		unauthorized: t('failures.unauthorized', 'Your session ended. Open the app again from the dashboard.'),
-		unreachable: t('failures.unreachable', 'The app couldn’t reach its server. Try again in a moment.'),
+		invalid_input: t('failures.invalid_input', { max: NOTE_MAX_LENGTH }),
+		unauthorized: t('failures.unauthorized'),
+		unreachable: t('failures.unreachable'),
 	};
 	const save = useOpencalsAction(saveNote);
 	const clear = useOpencalsAction(clearNote);
@@ -56,15 +56,15 @@ export function NoteForm({ initialText }: { initialText: string }) {
 
 			setText(result.text);
 			setSavedText(result.text);
-			toast(t('saved', 'Note saved'), 'success');
+			toast(t('saved'), 'success');
 		});
 	};
 
 	const onClear = async () => {
 		const confirmed = await confirm({
-			title: t('clearTitle', 'Clear your note?'),
-			message: t('clearMessage', 'The note is deleted for good.'),
-			confirmLabel: t('clearConfirm', 'Clear note'),
+			title: t('clearTitle'),
+			message: t('clearMessage'),
+			confirmLabel: t('clearConfirm'),
 			destructive: true,
 		});
 
@@ -82,7 +82,7 @@ export function NoteForm({ initialText }: { initialText: string }) {
 
 			setText('');
 			setSavedText('');
-			toast(t('cleared', 'Note cleared'), 'success');
+			toast(t('cleared'), 'success');
 		});
 	};
 
@@ -90,11 +90,11 @@ export function NoteForm({ initialText }: { initialText: string }) {
 		<Card>
 			<form onSubmit={onSubmit}>
 				<CardHeader>
-					<CardTitle>{t('title', 'Your note')}</CardTitle>
-					<CardDescription>{t('description', 'Only you can see it, and only in this store.')}</CardDescription>
+					<CardTitle>{t('title')}</CardTitle>
+					<CardDescription>{t('description')}</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-2">
-					<Label htmlFor={fieldId}>{t('label', 'Note')}</Label>
+					<Label htmlFor={fieldId}>{t('label')}</Label>
 					<Textarea
 						id={fieldId}
 						name="note"
@@ -110,10 +110,10 @@ export function NoteForm({ initialText }: { initialText: string }) {
 				</CardContent>
 				<CardFooter className="justify-end gap-2">
 					<Button type="button" variant="outline" disabled={busy || savedText === ''} onClick={onClear}>
-						{clearing ? t('clearing', 'Clearing…') : t('clear', 'Clear')}
+						{clearing ? t('clearing') : t('clear')}
 					</Button>
 					<Button type="submit" disabled={busy}>
-						{saving ? t('saving', 'Saving…') : t('save', 'Save note')}
+						{saving ? t('saving') : t('save')}
 					</Button>
 				</CardFooter>
 			</form>

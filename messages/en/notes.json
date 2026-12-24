@@ -1,21 +1,21 @@
 {
-  "pageTitle": "Notes",
-  "breadcrumb": "Overview",
-  "failures": {
-    "invalid_input": "Write a note of 1 to {max} characters.",
-    "unauthorized": "Your session ended. Open the app again from the dashboard.",
-    "unreachable": "The app couldn’t reach its server. Try again in a moment."
-  },
-  "saved": "Note saved",
-  "clearTitle": "Clear your note?",
-  "clearMessage": "The note is deleted for good.",
-  "clearConfirm": "Clear note",
-  "cleared": "Note cleared",
-  "title": "Your note",
-  "description": "Only you can see it, and only in this store.",
-  "label": "Note",
-  "clearing": "Clearing…",
-  "clear": "Clear",
-  "saving": "Saving…",
-  "save": "Save note"
+	"pageTitle": "Notes",
+	"breadcrumb": "Overview",
+	"failures": {
+		"invalid_input": "Write a note of 1 to {max} characters.",
+		"unauthorized": "Your session ended. Open the app again from the dashboard.",
+		"unreachable": "The app couldn’t reach its server. Try again in a moment."
+	},
+	"saved": "Note saved",
+	"clearTitle": "Clear your note?",
+	"clearMessage": "The note is deleted for good.",
+	"clearConfirm": "Clear note",
+	"cleared": "Note cleared",
+	"title": "Your note",
+	"description": "Only you can see it, and only in this store.",
+	"label": "Note",
+	"clearing": "Clearing…",
+	"clear": "Clear",
+	"saving": "Saving…",
+	"save": "Save note"
 }

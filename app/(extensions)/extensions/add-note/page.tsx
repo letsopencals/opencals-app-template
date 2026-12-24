@@ -1,5 +1,5 @@
 import { OpencalsOpenInApp } from '@opencals/app-bridge-next/react';
-import { getTranslations } from '@opencals/next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { AddAppointmentNoteForm } from '../../../../components/add-appointment-note-form';
 import { readAppointmentNote } from '../../../../lib/notes/note-store';
 import { opencals } from '../../../../opencals.server';
@@ -12,8 +12,8 @@ export default async function AddNotePage() {
 		const t = await getTranslations('extensions');
 
 		return (
-			<OpencalsOpenInApp reason={auth.reason} label={t('openInApp', 'Open in app')}>
-				{t('unavailable', 'The note can’t be shown here right now.')}
+			<OpencalsOpenInApp reason={auth.reason} label={t('openInApp')}>
+				{t('unavailable')}
 			</OpencalsOpenInApp>
 		);
 	}

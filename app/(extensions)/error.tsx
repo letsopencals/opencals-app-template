@@ -1,7 +1,7 @@
 'use client';
 
-import { useTranslations } from '@opencals/next-intl/runtime';
 import { Alert, AlertDescription, AlertTitle, Button } from '@opencals/ui';
+import { useTranslations } from 'next-intl';
 
 /**
  * What an extension shows when its page throws. It renders inside the extensions layout, so the dashboard still sizes
@@ -14,11 +14,11 @@ export default function ExtensionError({ retry }: { error: unknown; retry: () =>
 	return (
 		<div className="space-y-2 px-4 py-3">
 			<Alert variant="destructive">
-				<AlertTitle>{t('error.title', 'Something went wrong')}</AlertTitle>
-				<AlertDescription>{t('error.message', 'The page couldn’t load. Try again in a moment.')}</AlertDescription>
+				<AlertTitle>{t('error.title')}</AlertTitle>
+				<AlertDescription>{t('error.message')}</AlertDescription>
 			</Alert>
 			<Button variant="outline" size="sm" onClick={retry}>
-				{t('error.retry', 'Try again')}
+				{t('error.retry')}
 			</Button>
 		</div>
 	);

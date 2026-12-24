@@ -1,7 +1,7 @@
 // Fails when `@opencals/app-bridge` is installed more than once. The app and `@opencals/app-bridge-next` both import
 // its React context: with two copies, the provider in the root layout and the hooks in components read different
-// contexts, and every bridge hook silently finds no dashboard. Two copies appear when the app's range and
-// app-bridge-next's range for the package stop overlapping.
+// contexts, and every bridge hook silently finds no dashboard. app-bridge-next takes the package
+// as a peer dependency, so a second copy means the app's range doesn't fit the peer range.
 import { execFileSync } from 'node:child_process';
 
 const PACKAGE = '@opencals/app-bridge';
