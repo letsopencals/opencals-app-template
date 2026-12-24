@@ -18,7 +18,8 @@
 		"format:check": "prettier --check .",
 		"test": "vitest run",
 		"check:app-bridge": "node scripts/check-single-app-bridge.mjs",
-		"i18n:check": "node scripts/i18n-check.mjs"
+		"i18n:check": "node scripts/i18n-check.mjs",
+		"scan:release": "node scripts/scan-release.mjs"
 	},
 	"dependencies": {
 		"@opencals/admin-sdk": "^0.1.0",
