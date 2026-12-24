@@ -12,7 +12,7 @@ export default async function AddNotePage() {
 		const t = await getTranslations('extensions');
 
 		return (
-			<OpencalsOpenInApp label={t('openInApp', 'Open in app')}>
+			<OpencalsOpenInApp reason={auth.reason} label={t('openInApp', 'Open in app')}>
 				{t('unavailable', 'The note can’t be shown here right now.')}
 			</OpencalsOpenInApp>
 		);
