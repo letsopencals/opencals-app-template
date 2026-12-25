@@ -38,6 +38,8 @@ const PLANTED = [
 	['email address', PERSONAL_ADDRESS],
 	['email address', joined('noreply', '@', 'github.com')],
 	['Opencals credential', joined('oca', '_', 'a1b2c3d4e5f6a7b8c9d0')],
+	['Opencals credential', joined('odc', '_', 'a1b2c3d4e5f6a7b8c9d0')],
+	['Opencals credential', joined('odt', '_', 'a1b2c3d4e5f6a7b8c9d0')],
 	['decision or finding number', joined('decision ', '905')],
 	['decision or finding number', joined('X-', '12')],
 ];
@@ -56,6 +58,7 @@ test('passes what the template normally holds', () => {
 		'0.123456789012, +442071234567, 2f1c9f0e-5f0b-4c57-9d5e-123456789012',
 		joined('Merge pull request #1 from letsopencals', '/', 'fix/some-branch'),
 		joined('GitHub <noreply', '@', 'github.com>'),
+		joined('dependabot[bot] <support', '@', 'github.com>'),
 	];
 	assert.deepEqual(scanText(clean.join('\n')), []);
 });

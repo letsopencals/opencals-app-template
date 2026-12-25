@@ -3,7 +3,7 @@
 
 const PUBLIC_REPOS = new Set(['admin-sdk', 'app-bridge', 'opencals-app-template']);
 const PUBLIC_HOSTS = new Set(['www.opencals.com', 'api.opencals.com', 'app.opencals.com']);
-const PUBLIC_EMAILS = new Set(['security@opencals.com', 'git@github.com']);
+const PUBLIC_EMAILS = new Set(['security@opencals.com', 'git@github.com', 'support@github.com']);
 const NOREPLY_EMAIL = /@users\.noreply\.github\.com$/i;
 
 const UUID_START = '[\\da-f]{8}-(?:[\\da-f]{4}-){3}';
@@ -44,7 +44,7 @@ const RULES = [
 		allow: (match) =>
 			PUBLIC_EMAILS.has(match[0].toLowerCase()) || NOREPLY_EMAIL.test(match[0]) || isGitHubCommitter(match),
 	},
-	{ kind: 'Opencals credential', pattern: /\b(?:oca|occ|ocr|spk|whsec)_[\w-]{16,}/g },
+	{ kind: 'Opencals credential', pattern: /\b(?:oca|occ|ocr|odc|odt|spk|whsec)_[\w-]{16,}/g },
 	{ kind: 'decision or finding number', pattern: /\b(?:decisions?|findings?|ADR|STP)[ #-]*\d+/gi },
 	{ kind: 'decision or finding number', pattern: /\b(?:X|PKG|SEC|DT|FIX)-?\d{1,3}\b/g },
 ];
