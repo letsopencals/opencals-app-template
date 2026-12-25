@@ -1,8 +1,8 @@
 // Opencals platform wiring: configure, don't edit.
 import { OpencalsHead } from '@opencals/app-bridge-next/head';
 import { OpencalsProvider } from '@opencals/app-bridge-next/react';
-import { NextIntlClientProvider } from '@opencals/next-intl/runtime';
-import { getLocale, getTranslations } from '@opencals/next-intl/server';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { opencals } from '../opencals.server';
@@ -24,8 +24,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 					{/* The app's pages, as links under the app in the dashboard sidebar. */}
 					<OpencalsProvider
 						navMenu={[
-							{ label: t('nav.overview', 'Overview'), path: '/' },
-							{ label: t('nav.notes', 'Notes'), path: '/notes' },
+							{ label: t('nav.overview'), path: '/' },
+							{ label: t('nav.notes'), path: '/notes' },
 						]}
 					>
 						{children}

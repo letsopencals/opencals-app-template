@@ -1,6 +1,6 @@
 // Checks every language's messages against English, and exits 1 on:
 // - a key English has that a language is missing, or one a language has that English doesn't;
-// - an empty value (what `npm run i18n:sync` writes for a new key until it is translated);
+// - an empty value;
 // - an ICU argument (`{count}`) or rich-text tag (`<code>`) that doesn't match English's, or unbalanced braces;
 // - a message that doesn't format in its language (a plural without `other`, a stray quote);
 // - a namespace file that `i18n/namespaces.ts` doesn't load, or one it loads that doesn't exist.

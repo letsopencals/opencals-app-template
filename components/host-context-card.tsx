@@ -1,8 +1,8 @@
 'use client';
 
 import { useHostContext } from '@opencals/app-bridge/react';
-import { useTranslations } from '@opencals/next-intl/runtime';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton } from '@opencals/ui';
+import { useTranslations } from 'next-intl';
 
 /**
  * What the dashboard says about where the app is open. Its theme needs no code: the provider in the root layout
@@ -16,26 +16,24 @@ export function HostContextCard() {
 	return (
 		<Card>
 			<CardHeader>
-				<CardTitle>{t('host.title', 'Dashboard')}</CardTitle>
-				<CardDescription>
-					{t('host.description', 'Sent by the dashboard around the app, with its theme.')}
-				</CardDescription>
+				<CardTitle>{t('host.title')}</CardTitle>
+				<CardDescription>{t('host.description')}</CardDescription>
 			</CardHeader>
 			<CardContent>
 				{host ? (
 					<dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-						<dt className="text-muted-foreground">{t('host.language', 'Language')}</dt>
+						<dt className="text-muted-foreground">{t('host.language')}</dt>
 						<dd>{host.locale}</dd>
-						<dt className="text-muted-foreground">{t('host.timezone', 'Time zone')}</dt>
+						<dt className="text-muted-foreground">{t('host.timezone')}</dt>
 						<dd>{host.timezone}</dd>
-						<dt className="text-muted-foreground">{t('host.currency', 'Currency')}</dt>
+						<dt className="text-muted-foreground">{t('host.currency')}</dt>
 						<dd>{host.currency}</dd>
-						<dt className="text-muted-foreground">{t('host.colorScheme', 'Colour scheme')}</dt>
-						<dd>{host.colorScheme ?? t('host.notSent', 'Not sent')}</dd>
+						<dt className="text-muted-foreground">{t('host.colorScheme')}</dt>
+						<dd>{host.colorScheme ?? t('host.notSent')}</dd>
 					</dl>
 				) : (
 					<div role="status">
-						<span className="sr-only">{t('host.waiting', 'Waiting for the dashboard…')}</span>
+						<span className="sr-only">{t('host.waiting')}</span>
 						<Skeleton className="h-20 w-full" />
 					</div>
 				)}

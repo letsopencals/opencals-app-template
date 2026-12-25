@@ -9,7 +9,7 @@ Platform wiring files start with `// Opencals platform wiring: configure, don't 
 - `opencals.server.ts`: `appHandle`, `access`, `storage`, `locales` and other `createOpencalsApp` options
 - `proxy.ts`: the `matcher` only
 - `next.config.ts`: Next options inside `withOpencals({ ... })`
-- `i18n/request.ts`: nothing; list a new message namespace in `i18n/namespaces.ts`
+- `i18n/request.ts`: nothing; list a new message namespace in `i18n/namespaces.ts` and `global.d.ts`
 - `app/layout.tsx`: `metadata` and the provider's `navMenu` only (its labels are `t()` calls)
 - `app/(extensions)/layout.tsx`: nothing; it is the layout of the dashboard extensions
 - `app/api/webhooks/route.ts`: the topic-to-handler map only
@@ -61,14 +61,15 @@ Imports go one way: `app/` imports `actions/`, `components/` and `lib/`; `compon
 - Paint no background on `html`, `body` or the page: the app shows the dashboard’s canvas.
 - `dark:` utilities follow the dashboard’s colour scheme: the provider sets the `dark` class on `<html>` while the dashboard is dark (`darkClass={false}` on the provider turns that off). Don’t read `prefers-color-scheme`.
 - For the title bar, toasts and confirm dialogs, use the hooks from `@opencals/app-bridge/react`, not your own chrome. Sidebar links come from the provider's `navMenu` in `app/layout.tsx`.
+- When code needs the app's full address (an OAuth redirect URL, a link for an email), build it from `APP_BASE_URL`, not from the request. Don't set `allowedDevOrigins` yourself: `withOpencals` adds that host in `next dev`.
 - No cookies for app state (the frame is third-party) and no `window.top`.
 
 ## Text and languages
 
-- Never write user-facing text as a literal. Every string (headings, labels, buttons, toasts, confirm dialogs, `aria-label`s, errors) is `t('key', 'English')`: `const t = useTranslations('namespace')` from `@opencals/next-intl/runtime` in components, `const t = await getTranslations('namespace')` from `@opencals/next-intl/server` in async pages and server code. `lib/` has no text: it returns codes, and the component picks the words.
-- One namespace per file, and keys are literals: `t('errors.invalid_input', '...')`, never ``t(`errors.${code}`)``. For a code, build a map of `t()` calls in the component. Don't call `getTranslations` inside `Promise.all`.
-- Values go in ICU arguments (`t('greeting', 'Hello {name}', { name })`), counts in plurals (`{count, plural, one {# note} other {# notes}}`), inline markup in `t.rich` with tags.
-- After adding or changing strings, run `npm run i18n:sync`, fill any empty value in `messages/<locale>/*.json` for every language in `locales`, and run `npm run i18n:check`. A new namespace goes in `i18n/namespaces.ts`. Give a key whose meaning changes a new name, so other languages come back empty for translating.
+- Never write user-facing text as a literal. Every string (headings, labels, buttons, toasts, confirm dialogs, `aria-label`s, errors) is `t('key')`, with its words in `messages/en/<namespace>.json`: `const t = useTranslations('namespace')` from `next-intl` in components, `const t = await getTranslations('namespace')` from `next-intl/server` in async pages and server code. `lib/` has no text: it returns codes, and the component picks the words.
+- Keys are typed by the English files: `npm run typecheck` fails on one that isn't there. Write them as literals and never cast a key. For a code, build a map of `t()` calls in the component.
+- Values go in ICU arguments (`t('greeting', { name })` for `Hello {name}`), counts in plurals (`{count, plural, one {# note} other {# notes}}`), inline markup in `t.rich` with tags.
+- After adding or changing strings, write them in `messages/<locale>/*.json` for every language in `locales`, delete the keys nothing uses, and run `npm run i18n:check`. A new namespace is a file in every language, a name in `i18n/namespaces.ts` and a line in `global.d.ts`. Give a key whose meaning changes a new name, so `i18n:check` reports the languages still to translate.
 - Dates, times and numbers: next-intl's `useFormatter`/`getFormatter`, with the store's time zone.
 
 ## Dashboard extensions
@@ -95,7 +96,6 @@ When the app starts keeping data of its own (in a database, per store or per cus
 Run these and fix what they report:
 
 ```bash
-npm run i18n:sync
 npm run i18n:check
 npm run typecheck
 npm run lint

@@ -3,7 +3,7 @@
 import { useToast } from '@opencals/app-bridge/react';
 import { useExtension, useOpencalsAction } from '@opencals/app-bridge-next/react';
 import { Button, Label, Textarea } from '@opencals/ui';
-import { useTranslations } from '@opencals/next-intl/runtime';
+import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition, type FormEvent } from 'react';
 import { addAppointmentNote } from '../actions/appointment-notes';
 import { NOTE_MAX_LENGTH } from '../lib/notes/note-limits';
@@ -18,9 +18,9 @@ const UNREACHABLE = { ok: false, error: 'unreachable' } as const;
 export function AddAppointmentNoteForm({ initialText }: { initialText: string }) {
 	const t = useTranslations('extensions');
 	const failures = {
-		invalid_input: t('failures.invalid_input', 'Write a note of 1 to {max} characters.', { max: NOTE_MAX_LENGTH }),
-		unauthorized: t('failures.unauthorized', 'Your session ended. Reload the page.'),
-		unreachable: t('failures.unreachable', 'The app couldn’t reach its server. Try again in a moment.'),
+		invalid_input: t('failures.invalid_input', { max: NOTE_MAX_LENGTH }),
+		unauthorized: t('failures.unauthorized'),
+		unreachable: t('failures.unreachable'),
 	};
 	const add = useOpencalsAction(addAppointmentNote);
 	const extension = useExtension();
@@ -39,14 +39,14 @@ export function AddAppointmentNoteForm({ initialText }: { initialText: string })
 				return;
 			}
 
-			toast(t('saved', 'Note saved'), 'success');
+			toast(t('saved'), 'success');
 			extension?.close({ refresh: true });
 		});
 	};
 
 	return (
 		<form onSubmit={onSubmit} className="space-y-3 p-4">
-			<Label htmlFor={fieldId}>{t('label', 'Note')}</Label>
+			<Label htmlFor={fieldId}>{t('label')}</Label>
 			<Textarea
 				id={fieldId}
 				name="note"
@@ -57,10 +57,10 @@ export function AddAppointmentNoteForm({ initialText }: { initialText: string })
 			/>
 			<div className="flex justify-end gap-2">
 				<Button type="button" variant="outline" disabled={saving} onClick={() => extension?.close()}>
-					{t('cancel', 'Cancel')}
+					{t('cancel')}
 				</Button>
 				<Button type="submit" disabled={saving}>
-					{saving ? t('saving', 'Saving…') : t('save', 'Save')}
+					{saving ? t('saving') : t('save')}
 				</Button>
 			</div>
 		</form>

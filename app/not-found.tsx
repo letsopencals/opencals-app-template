@@ -1,5 +1,5 @@
-import { useTranslations } from '@opencals/next-intl/runtime';
 import { Alert, AlertDescription, AlertTitle } from '@opencals/ui';
+import { useTranslations } from 'next-intl';
 
 export default function NotFound() {
 	const t = useTranslations('app');
@@ -7,10 +7,8 @@ export default function NotFound() {
 	return (
 		<main className="mx-auto max-w-3xl p-4 sm:p-6">
 			<Alert>
-				<AlertTitle>{t('notFound.title', 'Page not found')}</AlertTitle>
-				<AlertDescription>
-					{t('notFound.message', 'This page doesn’t exist. Pick a page from the app’s links in the sidebar.')}
-				</AlertDescription>
+				<AlertTitle>{t('notFound.title')}</AlertTitle>
+				<AlertDescription>{t('notFound.message')}</AlertDescription>
 			</Alert>
 		</main>
 	);

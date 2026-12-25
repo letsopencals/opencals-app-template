@@ -11,9 +11,6 @@ next-env.d.ts
 .env*
 !.env.example
 
-# Before launch: tarballs made by scripts/use-local-packages.sh
-.local-packages/
-
 # Editors and OS
 .idea/
 .vscode/
