@@ -8,15 +8,14 @@ const NOREPLY_EMAIL = /@users\.noreply\.github\.com$/i;
 
 const UUID_START = '[\\da-f]{8}-(?:[\\da-f]{4}-){3}';
 
-/** What GitHub itself writes into the merge commit of a pull request: a branch name, and its own address. */
+/** What GitHub itself writes into the merge commit of a pull request: a branch name. */
 const isMergeLine = ({ input }) => /^Merge pull request #\d+ from letsopencals\/[\w./-]+$/.test(input);
-const isGitHubCommitter = ({ 0: address, index, input }) =>
-	/GitHub <noreply@github\.com>$/.test(input.slice(0, index + address.length + 1));
 
+/** package-lock.json holds hashes and other people's notices, so rules with `skipInLockfile` don't read it. */
 const RULES = [
 	{
 		kind: 'private repository',
-		pattern: /letsopencals\/([\w.-]+)/gi,
+		pattern: /(?<!@)letsopencals\/([\w.-]+)/gi,
 		allow: (match) => PUBLIC_REPOS.has(match[1].toLowerCase().replace(/\.git$|\.$/, '')) || isMergeLine(match),
 	},
 	{ kind: 'internal documentation', pattern: /\bhand[b]ook\b/gi },
@@ -40,21 +39,29 @@ const RULES = [
 	},
 	{
 		kind: 'email address',
+		skipInLockfile: true,
 		pattern: /[\w.%+-]+@[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}\b/gi,
-		allow: (match) =>
-			PUBLIC_EMAILS.has(match[0].toLowerCase()) || NOREPLY_EMAIL.test(match[0]) || isGitHubCommitter(match),
+		allow: (match) => PUBLIC_EMAILS.has(match[0].toLowerCase()) || NOREPLY_EMAIL.test(match[0]),
 	},
-	{ kind: 'Opencals credential', pattern: /\b(?:oca|occ|ocr|odc|odt|spk|whsec)_[\w-]{16,}/g },
+	{
+		// Admin and storefront keys are `<prefix><hex id>.<secret>`; Stripe's keys, which start the same, are for gitleaks.
+		kind: 'Opencals credential',
+		pattern: /\b(?:(?:oca|occ|ocr|odc|odt|oc_secret|ik|spk|whsec)_[\w-]{16,}|(?:sk|sfk)_[\da-f]{16,}\.[\w+/=-]{16,})/g,
+	},
 	{ kind: 'decision or finding number', pattern: /\b(?:decisions?|findings?|ADR|STP)[ #-]*\d+/gi },
-	{ kind: 'decision or finding number', pattern: /\b(?:X|PKG|SEC|DT|FIX)-?\d{1,3}\b/g },
+	{ kind: 'decision or finding number', skipInLockfile: true, pattern: /\b(?:X|PKG|SEC|DT|FIX)-?\d{1,3}\b/g },
 ];
 
 /** Extra words to refuse, one per line; `#` starts a comment. "Blue Door" also matches "blue-door" and "BlueDoor". */
 export function termRules(text) {
 	return text
 		.split(/\r?\n/)
-		.filter((line) => !line.trim().startsWith('#'))
-		.map((line) => line.trim().match(/[\p{L}\p{N}]+/gu))
+		.map((line) =>
+			line
+				.split('#')[0]
+				.normalize('NFC')
+				.match(/[\p{L}\p{N}]+/gu),
+		)
 		.filter(Boolean)
 		.map((words) => ({
 			kind: 'extra term',
@@ -62,13 +69,23 @@ export function termRules(text) {
 		}));
 }
 
-/** Findings as `{ line, kind }`, never with the matched text. */
-export function scanText(text, extraRules = []) {
-	return text
-		.split('\n')
-		.flatMap((content, index) =>
-			[...RULES, ...extraRules]
-				.filter(({ pattern, allow }) => [...content.matchAll(pattern)].some((match) => !allow?.(match)))
-				.map(({ kind }) => ({ line: index + 1, kind })),
-		);
+/** For authors and committers. Anyone's address may be there, except one of ours. */
+const PEOPLE_RULES = [{ kind: 'company email address', pattern: /@(?:[\w-]+\.)*opencals\.com\b/gi }];
+
+/** Findings as `{ line, kind }`, never with the matched text. `path` is the file the text comes from. */
+export function scanText(text, extraRules = [], path = '') {
+	const isLockfile = /(^|\/)package-lock\.json$/.test(path);
+	return findings(text, [...RULES.filter(({ skipInLockfile }) => !(isLockfile && skipInLockfile)), ...extraRules]);
+}
+
+export const scanPeople = (text, extraRules = []) => findings(text, [...PEOPLE_RULES, ...extraRules]);
+
+/** A letter with an accent can be written in two ways: normalized, both match the same term. */
+function findings(text, rules) {
+	const lines = text.normalize('NFC').split('\n');
+	return lines.flatMap((content, index) =>
+		rules
+			.filter(({ pattern, allow }) => [...content.matchAll(pattern)].some((match) => !allow?.(match)))
+			.map(({ kind }) => ({ line: index + 1, kind })),
+	);
 }

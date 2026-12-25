@@ -20,6 +20,7 @@
 		"check:app-bridge": "node scripts/check-single-app-bridge.mjs",
 		"i18n:check": "node scripts/i18n-check.mjs",
 		"scan:release": "node scripts/scan-release.mjs",
+		"scan:files": "node scripts/scan-release.mjs --skip-history",
 		"scan:before-release": "node scripts/scan-release.mjs --require-terms",
 		"test:scan": "node --test scripts/scan-release.test.mjs"
 	},

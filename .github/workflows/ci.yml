@@ -73,4 +73,5 @@ jobs:
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/bin" gitleaks
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - run: npm run test:scan
-      - run: npm run scan:release
+      # The history of a private repository isn't public, and old findings in it would hide new ones here.
+      - run: npm run scan:${{ github.event.repository.private && 'files' || 'release' }}
