@@ -4,12 +4,20 @@
 const PUBLIC_REPOS = new Set(['admin-sdk', 'app-bridge', 'opencals-app-template']);
 const PUBLIC_HOSTS = new Set(['www.opencals.com', 'api.opencals.com', 'app.opencals.com']);
 const PUBLIC_EMAILS = new Set(['security@opencals.com', 'git@github.com']);
+const NOREPLY_EMAIL = /@users\.noreply\.github\.com$/i;
+
+const UUID_START = '[\\da-f]{8}-(?:[\\da-f]{4}-){3}';
+
+/** What GitHub itself writes into the merge commit of a pull request: a branch name, and its own address. */
+const isMergeLine = ({ input }) => /^Merge pull request #\d+ from letsopencals\/[\w./-]+$/.test(input);
+const isGitHubCommitter = ({ 0: address, index, input }) =>
+	/GitHub <noreply@github\.com>$/.test(input.slice(0, index + address.length + 1));
 
 const RULES = [
 	{
 		kind: 'private repository',
 		pattern: /letsopencals\/([\w.-]+)/gi,
-		allow: ([, repo]) => PUBLIC_REPOS.has(repo.toLowerCase().replace(/\.git$|\.$/, '')),
+		allow: (match) => PUBLIC_REPOS.has(match[1].toLowerCase().replace(/\.git$|\.$/, '')) || isMergeLine(match),
 	},
 	{ kind: 'internal documentation', pattern: /\bhand[b]ook\b/gi },
 	{
@@ -22,24 +30,30 @@ const RULES = [
 		kind: 'private IP address',
 		pattern: /(?<![\w.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\w.])/g,
 	},
-	{ kind: 'local path', pattern: /\/(?:Users|home)\/[a-z][\w.-]*\//g },
+	{ kind: 'local path', pattern: /\/(?:Users|home)\/[A-Za-z][\w.-]*\/|\b[A-Za-z]:[\\/]+Users[\\/]+\w/g },
 	{ kind: 'AWS ARN', pattern: /arn:aws[\w-]*:/gi },
 	{ kind: 'AWS host or bucket', pattern: /s3:\/\/\w|\.amazonaws\.com|\.cloudfront\.net/gi },
-	{ kind: 'AWS account id', pattern: /(?<![\w.+/=-])\d{12}(?![\w.+/=-])/g },
+	{
+		// `+` starts a phone number.
+		kind: 'AWS account id',
+		pattern: new RegExp(`(?<![a-z\\d+]|\\d\\.|${UUID_START})\\d{12}(?![a-z\\d])`, 'gi'),
+	},
 	{
 		kind: 'email address',
 		pattern: /[\w.%+-]+@[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}\b/gi,
-		allow: ([address]) => PUBLIC_EMAILS.has(address.toLowerCase()),
+		allow: (match) =>
+			PUBLIC_EMAILS.has(match[0].toLowerCase()) || NOREPLY_EMAIL.test(match[0]) || isGitHubCommitter(match),
 	},
 	{ kind: 'Opencals credential', pattern: /\b(?:oca|occ|ocr|spk|whsec)_[\w-]{16,}/g },
 	{ kind: 'decision or finding number', pattern: /\b(?:decisions?|findings?|ADR|STP)[ #-]*\d+/gi },
 	{ kind: 'decision or finding number', pattern: /\b(?:X|PKG|SEC|DT|FIX)-?\d{1,3}\b/g },
 ];
 
-/** Extra words to refuse, one per line. "Blue Door" also matches "blue-door" and "BlueDoor". */
+/** Extra words to refuse, one per line; `#` starts a comment. "Blue Door" also matches "blue-door" and "BlueDoor". */
 export function termRules(text) {
 	return text
 		.split(/\r?\n/)
+		.filter((line) => !line.trim().startsWith('#'))
 		.map((line) => line.trim().match(/[\p{L}\p{N}]+/gu))
 		.filter(Boolean)
 		.map((words) => ({
