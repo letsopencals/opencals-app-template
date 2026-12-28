@@ -60,8 +60,6 @@ You need:
    npm run dev
    ```
 
-   Until the `@opencals` packages are published to npm, `npm install` can’t find them. Install them from tarballs as [Before launch in CONTRIBUTING.md](CONTRIBUTING.md#before-launch) describes, then run `npm run dev`.
-
 4. Install the app on your store, then open it from **Apps** in the dashboard sidebar.
 
 Opened outside the dashboard, the app shows “Open this app from your Opencals dashboard.” That’s expected: only the dashboard sends a session token.
